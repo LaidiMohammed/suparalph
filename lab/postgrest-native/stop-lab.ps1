@@ -20,11 +20,13 @@ foreach ($target in @(
 )) {
     $pidFile = Join-Path $runDir $target.File
     if (Test-Path $pidFile) {
-        $procId = Get-Content $pidFile | Select-Object -First 1
+        $procId = (Get-Content $pidFile | Select-Object -First 1).Trim()
         $proc = Get-Process -Id $procId -ErrorAction SilentlyContinue
         if ($proc) {
-            Stop-Process -Id $procId -Force
-            if (-not $Quiet) { Write-Host "$($target.Label) arrete (PID $procId)." }
+            # Le python du venv est un lanceur : tuer l'arbre, sinon l'enfant
+            # garde le port et le prochain demarrage echoue.
+            & taskkill.exe /PID $procId /T /F 2>$null | Out-Null
+            if (-not $Quiet) { Write-Host "$($target.Label) arrete (PID $procId, arbre)." }
         }
         Remove-Item $pidFile -Force -ErrorAction SilentlyContinue
     }

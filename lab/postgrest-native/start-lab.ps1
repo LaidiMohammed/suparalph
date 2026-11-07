@@ -113,9 +113,9 @@ $utf8NoBom = New-Object System.Text.UTF8Encoding($false)
 
 $existingPid = Join-Path $runDir "postgrest.pid"
 if (Test-Path $existingPid) {
-    $oldPid = Get-Content $existingPid | Select-Object -First 1
+    $oldPid = (Get-Content $existingPid | Select-Object -First 1).Trim()
     $old = Get-Process -Id $oldPid -ErrorAction SilentlyContinue
-    if ($old) { Stop-Process -Id $oldPid -Force }
+    if ($old) { & taskkill.exe /PID $oldPid /T /F 2>$null | Out-Null }
     Remove-Item $existingPid -Force
 }
 
@@ -142,9 +142,9 @@ if (-not (Test-Path $python)) { throw "Python du backend introuvable : $python" 
 
 $proxyPidFile = Join-Path $runDir "proxy.pid"
 if (Test-Path $proxyPidFile) {
-    $oldProxyPid = Get-Content $proxyPidFile | Select-Object -First 1
+    $oldProxyPid = (Get-Content $proxyPidFile | Select-Object -First 1).Trim()
     $oldProxy = Get-Process -Id $oldProxyPid -ErrorAction SilentlyContinue
-    if ($oldProxy) { Stop-Process -Id $oldProxyPid -Force }
+    if ($oldProxy) { & taskkill.exe /PID $oldProxyPid /T /F 2>$null | Out-Null }
     Remove-Item $proxyPidFile -Force -ErrorAction SilentlyContinue
 }
 $proxy = Start-Process -FilePath $python `

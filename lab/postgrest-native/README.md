@@ -166,6 +166,11 @@ Répéter avec `internal_notes` (verdict `open`) et `admin_vault`
 Remove-Item -Recurse -Force .data, .run, evidence   # nettoyage complet
 ```
 
+> Le script arrête l'**arbre** de processus (`taskkill /T`) : le Python du venv
+> lance un processus enfant qui garderait sinon les ports. Cycle validé le
+> 2026-11-07 : démarrage scripté, sondes `200`/`200`/`401`, arrêt, ports
+> `55432`/`54322`/`54321` libérés et aucun fichier PID résiduel.
+
 ---
 
 ## 7. Limites assumées
