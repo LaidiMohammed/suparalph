@@ -35,7 +35,9 @@ relié au code, à un test ou à une preuve de lab.
 | Chemin | Contenu |
 |---|---|
 | `../backend/` | API FastAPI M2/M3, 51 tests |
+| `../supabase/` | lab Supabase volontairement vulnérable (schéma, seed, protocole) |
 | `../lab/juice-shop/` | lab Docker local + script de preuve |
+| `../lib/api.ts` | client front réel (bascule mock/réel via `NEXT_PUBLIC_API_URL`) |
 | `../scope.txt` | périmètre autorisé (source de vérité) |
 | `../lib/mock/findings.ts` | catalogue de démonstration (12 findings) |
 

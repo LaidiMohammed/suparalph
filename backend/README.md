@@ -3,8 +3,8 @@
 Backend FastAPI de l'audit SupaRalph : analyse JWT, sonde RLS/PostgREST et
 synthèse des findings, avec **`scope.txt` appliqué côté serveur avant toute
 requête réseau**. Milestone 3 implémenté (CrewAI optionnel → Groq/Gemini →
-heuristique). Milestone 4 (bascule front, déploiement HF Spaces) à venir.
-Spécification détaillée : `../docs/M2-BACKEND-SPEC.md`.
+heuristique). Milestone 4 : bascule front livrée (`lib/api.ts`), déploiement
+HF Spaces à venir. Spécification détaillée : `../docs/M2-BACKEND-SPEC.md`.
 
 ## Démarrage
 
@@ -72,9 +72,17 @@ Aucune clé n'est persistée ni loggée. Le résultat porte `mode: heuristic | l
 
 ## Alignement front (M4)
 
-Le contrat réel est légèrement plus simple que le mock (`lib/mock/types.ts`, bilingue FR/EN) :
-alignement complet (bilingue, cvss, cwe, recommandation) + passage du front via
-`NEXT_PUBLIC_API_URL` attendus en Milestone 4, puis suppression des stubs `app/api/*`.
+Le client `lib/api.ts` gère la bascule :
+
+- sans `NEXT_PUBLIC_API_URL` → mock embarqué (Vercel inchangé) ;
+- avec → `POST /scan/jwt` (credential JWT) ou `POST /scan/rls` (clé anon),
+  puis mapping vers le `ScanResult` du front.
+
+Variables front : `NEXT_PUBLIC_API_URL`, `NEXT_PUBLIC_RLS_TABLE` (défaut
+`secrets`), `NEXT_PUBLIC_AUTHORIZATION_REF` (≥ 8 caractères, obligatoire pour
+un scan RLS réel). Reste à aligner : CVSS, recommandations par finding et
+traduction EN (le backend renvoie aujourd'hui du français, le client duplique
+le texte FR/EN).
 
 ## Lab de validation
 
@@ -83,10 +91,10 @@ Deux labs, deux usages :
 - `../lab/juice-shop/` — lab Docker local (Juice Shop) pour la méthodologie
   HTTP et la démo reproductible. **Pas** une preuve Supabase : `/scan/rls`
   cible PostgREST, pas Juice Shop.
-- Lab Supabase seedé (à créer en S2, voir `../docs/CYBERSECURITY-ROADMAP.md`) —
-  preuves JWT/RLS de bout en bout. Tant que le lab n'est pas seedé, interpréter
-  les verdicts `inconclusive` sur cible vide comme non concluants — jamais
-  comme un pass.
+- `../supabase/` — lab Supabase volontairement vulnérable : migrations, seed
+  et protocole cloud (sans Docker) ou CLI locale. À exécuter puis prouver en
+  S2. Tant que le lab n'est pas seedé, interpréter les verdicts `inconclusive`
+  sur cible vide comme non concluants — jamais comme un pass.
 
 ## Déploiement
 

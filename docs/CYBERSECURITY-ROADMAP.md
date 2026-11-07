@@ -37,14 +37,15 @@ Le catalogue complet est une trajectoire, pas un livrable de jury.
 |---|---|---|---|
 | **M1 — Frontend** | Next.js 14, landing FR/EN, console d'audit, 12 findings mock, export JSON/Markdown | ✅ Livré | `https://suparalph.vercel.app` · `/fr`, `/en`, `/fr/app` en 200 |
 | **M2 — Backend** | FastAPI, `scope.txt` appliqué, analyse JWT, sonde RLS/PostgREST, SQLite, rapport Markdown | ✅ Livré | commit `909add2` · 51 tests · endpoints `/scan/*`, `/scans`, `/report/{id}` |
-| **M3 — Synthèse** | CrewAI optionnel → Groq/Gemini → heuristique hors-ligne, endpoint `/scans/{id}/synthesize` | 🟡 Implémenté, non validé en lab | commit `3b5aafd` · 51 tests, zéro réseau |
-| **Lab Supabase** | Schéma vulnérable seedé, scénarios JWT/RLS prouvés | ⬜ À faire (S2–S3) | — |
-| **M4 — Intégration** | Front branché sur l'API réelle, déploiement HF Spaces, démo | ⬜ À faire (S4–S5) | — |
-| **Rapport jury** | Template bilingue + rapport rempli avec preuves lab | 🟡 Template livré, à remplir (S7) | `docs/RAPPORT-AUDIT-TEMPLATE.md` |
-| **Lab Juice Shop** | Docker Compose, scope local, script de démo | ✅ Livré | `lab/juice-shop/` |
+| **M3 — Synthèse** | CrewAI optionnel → Groq/Gemini → heuristique hors-ligne, endpoint `/scans/{id}/synthesize` | 🟡 pipeline livré, à valider en lab | commit `3b5aafd` · 51 tests, zéro réseau |
+| **Lab Supabase** | Schéma vulnérable, seed, protocole cloud/CLI | 🟡 livré, à exécuter et prouver (S2–S3) | `supabase/` · commit `1fe51a0` |
+| **M4 — Intégration** | Client `lib/api.ts` (`NEXT_PUBLIC_API_URL`), bascule mock/réel, Dockerfile, HF Spaces, démo | 🟡 client livré ; déploiement à faire (S5) | `lib/api.ts` · `.env.example` · commit `3ddfefd` |
+| **Rapport jury** | Template bilingue + rapport rempli avec preuves lab | 🟡 template livré, à remplir (S7) | `docs/RAPPORT-AUDIT-TEMPLATE.md` |
+| **Lab Juice Shop** | Docker Compose, scope local, script de démo | ✅ livré | `lab/juice-shop/` |
 
-**Faits vérifiables :** 51 tests backend passent (`pytest -q`, 2,99 s, zéro réseau) ;
-le front est déployé sur Vercel ; le backend n'est **pas encore** déployé ni branché au front.
+**Faits vérifiables :** 51 tests backend passent (`pytest -q`, ~3 s, zéro réseau) ;
+le front est déployé sur Vercel ; le client front est branchable sur le backend
+via `NEXT_PUBLIC_API_URL` ; le backend n'est **pas encore déployé** (HF Spaces, S5).
 
 ---
 
@@ -67,37 +68,55 @@ le front est déployé sur Vercel ; le backend n'est **pas encore** déployé ni
 
 | Tâche | Détail | Critère d'acceptation |
 |---|---|---|
-| Lab Supabase local | `supabase init` + `supabase start` (Docker), projet dédié | `http://localhost:54321` répond |
-| Schéma vulnérable | `profiles`, `sessions`, `orders`, `feedback` + policies faibles | seed reproductible en une commande |
-| Preuve RLS | clé anon, `GET /rest/v1/profiles?select=*` | 200 + lignes réelles, preuve capturée |
-| Contre-preuve | table correctement protégée | 401/403 ou `[]` correctement interprété |
+| Lab Supabase | schéma + seed livrés dans `supabase/` ; exécuter via SQL Editor cloud ou CLI locale | 5 tables créées, seed chargé |
+| Preuve RLS critique | `GET /rest/v1/secrets` avec la clé anon | 200 + 3 lignes `CANARY-RLS-SECRET-*` |
+| Preuve RLS haute | `GET /rest/v1/internal_notes` avec la clé anon | 200 + 4 lignes (policy `using (true)`) |
+| Contre-preuve | `GET /rest/v1/admin_vault` avec la clé anon | 401/403 (policy restrictive) |
+| Lecture publique volontaire | `GET /rest/v1/profiles` | 200 + lignes — **choix assumé**, pas un finding |
 | Test backend | fixture lab (optionnelle, hors CI réseau) | verdict `open` / `blocked` vérifié |
 
 **Piège à documenter :** PostgREST renvoie `200` même quand RLS filtre tout.
 `200 + []` = **inconclusif**, jamais un « pass ». Seul un lab seedé permet de conclure.
 
+**Cohérence du catalogue :** le lab livré prouve `secrets` (critique) et
+`internal_notes` (haute). Le mock RLS-001 parle de `profiles` et RLS-002 de
+`sessions` : ce sont des exemples de catalogue, pas une correspondance 1:1 avec
+le schéma du lab. Ne pas présenter `profiles` du lab comme une faille : sa
+lecture publique est volontaire.
+
 ### S3 — 23–29 novembre 2026 : scénarios JWT et preuves
+
+> Le lab RLS ne configure pas GoTrue. Les scénarios JWT sont d'abord des
+> **analyses locales** ; la confirmation serveur exige un Supabase self-hosted
+> ou une configuration dédiée. Ne jamais présenter une analyse locale comme une
+> exploitation serveur.
 
 | Scénario | Ce qu'on prouve | Limite honnête |
 |---|---|---|
-| `alg=none` | le token est accepté sans signature | la déclaration est prouvée ; l'acceptation serveur doit être constatée |
-| HS256 faible | le secret est dans un dictionnaire | ne pas prétendre avoir cassé un secret fort |
-| `exp` expiré | le serveur accepte un token hors fenêtre | vérifier la configuration GoTrue |
-| `sub` forgé | l'API répond pour un autre utilisateur | preuve HTTP obligatoire |
-| Confusion HS/RS | clé publique utilisée comme secret HMAC | ne reproduire que sur le lab |
+| `alg=none` | le token déclare ne pas être signé | acceptation serveur à constater sur un lab self-hosted |
+| HS256 faible | le secret est dans le dictionnaire local | ne pas prétendre avoir cassé un secret fort |
+| `exp` expiré | le token est hors fenêtre temporelle | vérifier la configuration GoTrue avant de conclure |
+| `sub` forgé | nécessite une route serveur qui reflète `sub` sans vérifier la signature | non reproductible sur un cloud managé sans endpoint vulnérable |
+| Confusion HS/RS | clé publique utilisée comme secret HMAC | lab self-hosted uniquement |
 
-**Livrable :** 5 à 8 findings JWT avec preuve, classés `validated: true` ou
-`observation` — jamais l'inverse.
+**Livrable :** ≥ 5 findings JWT documentés, chacun étiqueté **analyse locale**
+ou **confirmé serveur**. Pas d'objectif chiffré de confirmations si le lab
+managé ne le permet pas.
 
-### S4 — 30 novembre–6 décembre 2026 : intégration front (M4)
+### S4 — 30 novembre–6 décembre 2026 : valider l'intégration front (M4)
 
-- Variable `NEXT_PUBLIC_API_URL` pointant vers le backend.
-- Remplacement des stubs `app/api/*` par des appels réels (ou proxy Next).
-- Mapping backend → `lib/mock/types.ts` : bilingue, `cvss`, `cwe`, `recommendation`.
+Le client `lib/api.ts` est déjà livré. Reste à le valider :
+
+- `.env.local` : `NEXT_PUBLIC_API_URL=http://localhost:8000`,
+  `NEXT_PUBLIC_RLS_TABLE=secrets`, `NEXT_PUBLIC_AUTHORIZATION_REF=<référence ≥ 8>`.
+- Tester un scan JWT (token du lab) et un scan RLS (`secrets`) de bout en bout.
+- Vérifier que la preuve HTTP s'affiche (le mapping lit `finding.proof`).
 - Gestion des erreurs : 403 hors scope, 503 scope absent, timeout, backend éteint.
-- Le mode démo mock reste disponible (`NEXT_PUBLIC_USE_MOCK=1`) pour la soutenance sans réseau.
+- Le mode mock reste actif **sans** `NEXT_PUBLIC_API_URL` (démo Vercel inchangée).
+- Aligner ce qui manque : CVSS, recommandations par finding, traduction EN.
 
-**Critère :** un scan réel sur le lab remplit la console, sans changement visuel.
+**Critère :** un scan réel sur le lab remplit la console, preuve visible, sans
+changement visuel majeur.
 
 ### S5 — 7–13 décembre 2026 : déploiement backend
 

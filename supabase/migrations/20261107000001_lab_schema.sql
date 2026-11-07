@@ -49,6 +49,9 @@ create table if not exists public.admin_vault (
 alter table public.admin_vault enable row level security;
 create policy "admin_vault_authenticated_only" on public.admin_vault
   for select using (auth.role() = 'authenticated');  -- refus anon — OK
+-- Sans révocation des grants, PostgREST renverrait 200 + [] (inconclusif).
+-- On retire donc tout accès anon : le refus devient explicite (401/403).
+revoke all on public.admin_vault from anon;
 
 -- Canaris réversibles (écriture autorisée en audit — unique écriture du lab)
 -- Table dédiée + policy INSERT uniquement : un canari est un marqueur jetable.

@@ -30,9 +30,9 @@ supabase start          # applique migrations/ puis seed.sql
 
 | Table | Réponse | Verdict |
 |---|---|---|
-| `secrets` | 200 + 3 lignes `CANARY-RLS-SECRET-*` | 🔴 CRITICAL — RLS désactivée |
+| `secrets` | 200 + 3 lignes `CANARY-RLS-SECRET-*` | 🔴 CRITIQUE (analyste) — RLS désactivée ; le backend générique renvoie `high`, l'escalade est humaine |
 | `internal_notes` | 200 + 4 lignes (dont CANARY-RLS-SEED-001) | 🟠 HIGH — policy `using (true)` |
-| `admin_vault` | 401/403 | 🟢 OK — policy restrictive |
+| `admin_vault` | 401/403 (grants anon révoqués) | 🟢 OK — policy restrictive ; sans révocation, un `200 + []` serait inconclusif |
 | `profiles` | 200 + lignes | 🟢 attendu — lecture publique par conception |
 | `scan_canaries` | INSERT borné autorisé (`CANARY-RLS-%`), lecture libre | 🟡 canari réversible |
 

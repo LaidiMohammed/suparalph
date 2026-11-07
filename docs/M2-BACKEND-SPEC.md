@@ -4,7 +4,8 @@
 **Périmètre :** API FastAPI d'audit JWT et RLS/PostgREST, application de `scope.txt`,
 persistance SQLite, rapport Markdown, synthèse heuristique/LLM.
 **Statut :** M2 livré (commit `909add2`), M3 implémenté (commit `3b5aafd`),
-intégration front et déploiement = M4.
+client front M4 livré (`lib/api.ts`, commit `3ddfefd`), déploiement HF Spaces à faire.
+Lab Supabase livré (`supabase/`, commit `1fe51a0`), à exécuter et prouver.
 
 > Ce document décrit le code **tel qu'il est**, pas une cible idéale. Les écarts
 > connus sont listés en §11. Toute affirmation du rapport jury doit pouvoir être
@@ -293,12 +294,18 @@ Accept: application/json
 
 | Réponse | Verdict | Finding | Interprétation |
 |---|---|---|---|
-| `200` + lignes | `open` | high | la clé anon lit des données : RLS absente/permissive |
+| `200` + lignes | `open` | **high par défaut** | la clé anon lit des données : RLS absente/permissive. Escalade en `critical` si les données sont sensibles (secrets, tokens, données personnelles) — décision humaine documentée. |
 | `200` + `[]` | `inconclusive` | aucun | **ne prouve rien** : PostgREST renvoie 200 même filtré |
 | `401` / `403` | `blocked` | aucun | lecture anonyme refusée : bon signe |
 | `404` | `not_found` | aucun | table absente ou non exposée |
 | autre | `unexpected` | aucun | à inspecter manuellement |
 | réseau KO | `unreachable` | aucun | preuve = message d'erreur |
+
+**Note de sévérité :** le backend ne connaît pas la sensibilité métier de la
+table. Il renvoie `high` pour toute lecture anonyme réussie. Le lab `secrets`
+est présenté comme **critique** dans le scénario de démonstration parce que son
+contenu est sensible — l'escalade est une décision d'analyste, pas une sortie
+automatique.
 
 **Limites :**
 
@@ -408,25 +415,58 @@ CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "7860"]
 - CORS : garder `suparalph.vercel.app` + `localhost:3000`.
 - Repli : backend local + tunnel, ou mode mock du front.
 
+### 10.1 Client front (livré)
+
+`lib/api.ts` branche la console sur le backend réel :
+
+| Variable front | Rôle |
+|---|---|
+| `NEXT_PUBLIC_API_URL` | base FastAPI ; **absente ⇒ mode mock** (Vercel inchangé) |
+| `NEXT_PUBLIC_RLS_TABLE` | table sondée par `/scan/rls` (défaut `secrets`, lab) |
+| `NEXT_PUBLIC_AUTHORIZATION_REF` | référence d'autorisation ≥ 8 caractères, obligatoire en RLS réel |
+
+Sémantique :
+
+- `credType=jwt` → `POST /scan/jwt` avec le token ; la phase RLS passe à `done`
+  sans finding.
+- `credType=anon` → `POST /scan/rls` avec l'URL, la clé anon, la table et la
+  référence ; la phase JWT passe à `done` sans finding.
+- Mapping : `finding.proof` → `evidence` (preuve HTTP), CWE déduit du titre
+  pour JWT, `CWE-862` pour RLS, `cvss: null`, `validated: true` pour RLS.
+- En cas d'erreur backend, un finding `info` « Backend injoignable » affiche le
+  message (403 hors scope, 503 scope absent, timeout).
+
+**Limites restantes :** le backend renvoie du français, le client duplique
+FR/EN ; CVSS et recommandations par finding ne sont pas encore mappés.
+
 ---
 
 ## 11. Écarts connus et reste à faire
+
+### Lab Supabase livré
+
+`supabase/` contient un schéma volontairement vulnérable (`secrets` RLS off,
+`internal_notes` policy `using (true)`, `admin_vault` bloqué, `profiles`
+lecture publique assumée, `scan_canaries` pour un canari manuel) et un seed
+fictif. Il sert à prouver le **mécanisme** de la sonde RLS, pas à reproduire
+littéralement chaque finding du catalogue mock.
 
 ### Écarts catalogue mock ↔ backend réel
 
 | Finding mock | Backend M2/M3 | Statut |
 |---|---|---|
-| JWT-001 `alg=none` | détecte la déclaration, pas l'acceptation serveur | partiel — preuve lab S3 |
-| JWT-002 confusion HS/RS | non implémenté | à faire |
-| JWT-003 `sub` forgé | non implémenté (nécessite requête serveur) | à faire |
-| JWT-004 `exp/nbf` ignorés | détecte `exp` local, pas le comportement serveur | partiel — preuve lab S3 |
+| JWT-001 `alg=none` | détecte la déclaration, pas l'acceptation serveur | partiel — confirmation serveur self-hosted seulement |
+| JWT-002 confusion HS/RS | non implémenté | à faire (lab self-hosted) |
+| JWT-003 `sub` forgé | non implémenté (nécessite une route serveur vulnérable) | à faire |
+| JWT-004 `exp/nbf` ignorés | détecte `exp` local, pas le comportement serveur | partiel |
 | JWT-005 secret faible | dictionnaire de 19 secrets | partiel — pas d'estimation d'entropie |
-| RLS-001/002 lecture anon | sonde `open` si 200+lignes | ✅ reproductible en lab |
-| RLS-003 INSERT anon | aucune écriture | non implémenté (canari futur) |
-| RLS-004 `using(true)` | prouve l'exposition, pas le texte de policy | partiel |
+| RLS-001 `profiles` lisible | la sonde prouve toute table `200 + lignes` ; le lab rend `profiles` public **volontairement** | exemple non reproduit tel quel — utiliser `secrets` |
+| RLS-002 `sessions` lisible | table absente du lab livré ; la sonde est générique | preuve à produire sur une table seedée équivalente |
+| RLS-003 INSERT anon | backend en lecture seule ; `scan_canaries` permet un INSERT manuel borné | non automatisé |
+| RLS-004 `using(true)` | le lab `internal_notes` reproduit ; le backend prouve l'exposition, pas le texte de policy | partiel |
 | RLS-005 `service_role` dans bundle | non implémenté | à faire |
 | RLS-006 OpenAPI 27 tables | non implémenté | à faire |
-| RLS-007 écriture refusée | non implémenté (pas de POST) | à faire |
+| RLS-007 écriture refusée | `admin_vault` prouve un SELECT refusé ; pas de POST | partiel — pas de test d'écriture |
 
 ### Améliorations prioritaires
 
@@ -435,9 +475,11 @@ CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "7860"]
 3. **Confusion HS/RS** : vérifier `alg` vs type de clé JWKS (lab uniquement).
 4. **OpenAPI PostgREST** : `GET /rest/v1/` pour compter les tables exposées.
 5. **CORS configurable** par variable d'environnement.
-6. **Alignement bilingue** des findings backend (le front attend FR/EN).
+6. **Alignement bilingue + CVSS** des findings backend (le front attend FR/EN).
 7. **Dockerfile + CI** : build, tests, image HF Spaces.
 8. **Rate limit** par IP sur `/scan/rls` pour éviter les scans en boucle.
+9. **Cohérence catalogue/lab** : le mock parle de `profiles`/`sessions`, le lab
+   de `secrets`/`internal_notes` — documenter le mapping ou aligner les noms.
 
 ---
 
@@ -463,12 +505,13 @@ curl.exe -s -X POST http://localhost:8000/scan/jwt `
   -d '{"token":"<jwt>"}'
 ```
 
-Sonder le lab Supabase (clé anon de **votre** projet) :
+Sonder le lab Supabase (clé anon de **votre** projet, table critique `secrets` ;
+protocole complet : `../supabase/README-lab.md`) :
 
 ```powershell
 curl.exe -s -X POST http://localhost:8000/scan/rls `
   -H "Content-Type: application/json" `
-  -d '{"supabase_url":"http://localhost:54321","anon_key":"<anon>","table":"profiles","authorization_ref":"LAB-2026-11-07"}'
+  -d '{"supabase_url":"http://localhost:54321","anon_key":"<anon>","table":"secrets","authorization_ref":"LAB-2026-11-07"}'
 ```
 
 Synthétiser puis télécharger le rapport :

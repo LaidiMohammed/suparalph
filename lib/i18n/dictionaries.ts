@@ -89,7 +89,7 @@ const fr = {
   detections: {
     eyebrow: "DÉTECTIONS",
     title: "Ce que SupaRalph sait prouver.",
-    sub: "Catalogue en croissance : 15 vecteurs actifs dans le MVP, enrichis à chaque release. Le scope reste volontairement étroit — JWT et RLS, rien d'autre.",
+    sub: "Catalogue de démonstration : 12 findings (5 JWT + 7 RLS) avec preuves HTTP. Le backend implémente 11 contrôles JWT et une sonde RLS. Le catalogue complet de 277 vecteurs reste un objectif, jamais présenté comme acquis.",
     items: [
       { code: "JWT-001", label: "alg:none accepté par l'API", sev: "critique" },
       { code: "JWT-002", label: "Confusion HS256↔RS256", sev: "elevé" },
@@ -141,7 +141,7 @@ const fr = {
       },
       {
         q: "« 277 vecteurs d'attaque » — c'est tenu ?",
-        a: "Le catalogue complet est un objectif. Dans le MVP, 15 vecteurs sont implémentés et prouvés de bout en bout ; le reste est documenté et arrive par lots. Nous préférons 15 preuves solides à 277 promesses.",
+        a: "Non — et nous ne le prétendons pas. Le MVP livre 12 findings de démonstration et 11 contrôles JWT côté backend ; le catalogue de 277 est un objectif de recherche. Chaque finding affiché est soit prouvé sur le lab, soit étiqueté « observation ». Nous préférons 12 preuves vérifiables à 277 promesses.",
       },
       {
         q: "Combien de temps dure un scan ?",
@@ -336,7 +336,7 @@ const en: Dictionary = {
   detections: {
     eyebrow: "DETECTIONS",
     title: "What SupaRalph can prove.",
-    sub: "Growing catalogue: 15 active vectors in the MVP, extended every release. The scope stays deliberately narrow — JWT and RLS, nothing else.",
+    sub: "Demo catalogue: 12 findings (5 JWT + 7 RLS) with HTTP evidence. The backend implements 11 JWT checks and one RLS probe. The full 277-vector catalogue remains a goal, never presented as delivered.",
     items: [
       { code: "JWT-001", label: "alg:none accepted by the API", sev: "critique" },
       { code: "JWT-002", label: "HS256↔RS256 confusion", sev: "elevé" },
@@ -388,7 +388,7 @@ const en: Dictionary = {
       },
       {
         q: "“277 attack vectors” — is that delivered?",
-        a: "The full catalogue is a goal. In the MVP, 15 vectors are implemented and proven end-to-end; the rest is documented and ships in batches. We prefer 15 solid proofs over 277 promises.",
+        a: "No — and we do not claim it. The MVP ships 12 demo findings and 11 JWT checks in the backend; the 277-vector catalogue is a research goal. Every finding shown is either proven on the lab or labelled as an observation. We prefer 12 verifiable proofs over 277 promises.",
       },
       {
         q: "How long does a scan take?",

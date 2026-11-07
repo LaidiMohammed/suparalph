@@ -7,7 +7,8 @@
  *
  * Note de périmètre (M4) : une session audite UN credential. credType=jwt ⇒ audit
  * JWT via /scan/jwt ; credType=anon ⇒ sonde RLS/PostgREST sur NEXT_PUBLIC_RLS_TABLE
- * (défaut « users ») via /scan/rls. La phase non auditée passe à done sans finding.
+ * (défaut « secrets », la table critique du lab) via /scan/rls. La phase non
+ * auditée passe à done sans finding.
  */
 import type {
   Finding,
@@ -21,7 +22,7 @@ import { SEVERITY_ORDER } from "@/lib/mock/types";
 
 const API_BASE = (process.env.NEXT_PUBLIC_API_URL ?? "").replace(/\/+$/, "");
 export const MOCK_MODE = API_BASE.length === 0;
-export const RLS_TABLE = process.env.NEXT_PUBLIC_RLS_TABLE ?? "users";
+export const RLS_TABLE = process.env.NEXT_PUBLIC_RLS_TABLE ?? "secrets";
 
 const TIMEOUT_MS = 30_000;
 
@@ -177,7 +178,7 @@ export function startApiScan(config: ScanConfig, locale: string, handlers: ScanH
         });
         for (const raw of data?.findings ?? []) {
           if (cancelled) return;
-          const f = mapRlsFinding(raw, data?.proof);
+          const f = mapRlsFinding(raw, raw?.proof);
           handlers.onFinding(f);
           collected.push(f);
         }
