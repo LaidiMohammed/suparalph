@@ -18,6 +18,14 @@ npm run build      # build de production
 npm run lint
 ```
 
+Backend (optionnel pour la démo front, requis pour un vrai scan) :
+
+```powershell
+cd backend
+.\.venv\Scripts\python.exe -m uvicorn app.main:app --reload --port 8000
+.\.venv\Scripts\python.exe -m pytest -q   # 51 tests, aucun accès réseau
+```
+
 Pages :
 
 - `/fr` et `/en` — landing bilingue (FR par défaut)
@@ -40,25 +48,44 @@ npm run dev
 
 Sémantique : `credType=jwt` ⇒ audit JWT via `POST /scan/jwt` ; `credType=anon` ⇒ sonde RLS/PostgREST sur `NEXT_PUBLIC_RLS_TABLE` (défaut `users`) via `POST /scan/rls` — **refus 403 si hors `scope.txt`**. Sans `NEXT_PUBLIC_API_URL`, tout redevient la démo embarquée (comportement Vercel inchangé). Tokens/clés : mémoire de session uniquement, jamais persistés localement. Petite limite M4 doc-backend : la synthèse des findings en vue rapport bilingue reste à aligner (le contrat réel est plus simple que le mock).
 
-## État actuel — Milestone 1 : frontend complet, backend simulé
+## État actuel — M1 livré, M2 livré, M3 implémenté, M4 à faire
 
-Le frontend est **entièrement fonctionnel** ; le scan est **simulé** par un
-moteur asynchrone côté client (`lib/mock/engine.ts`) qui rejoue un catalogue de
-12 findings réalistes (5 JWT + 7 RLS), avec preuves HTTP, latence et filtrage.
-Les routes `app/api/scan/jwt`, `app/api/scan/rls` et `app/api/report/{id}`
-sont des **contrats mock** alignés sur l'API FastAPI prévue (même forme de
-réponse, header `x-suparalph-mock: true`). Le passage au vrai backend =
-injecter `API_BASE_URL` et supprimer les stubs.
+| Milestone | Contenu | État |
+|---|---|---|
+| **M1 — Frontend** | Next.js 14, landing bilingue, console d'audit, 12 findings de démonstration, export JSON/Markdown | ✅ livré, déployé |
+| **M2 — Backend** | FastAPI, `scope.txt` appliqué avant tout réseau, analyse JWT, sonde RLS/PostgREST, SQLite, rapport Markdown | ✅ livré — 51 tests |
+| **M3 — Synthèse** | CrewAI optionnel → Groq/Gemini → heuristique hors-ligne, endpoint `/scans/{id}/synthesize` | 🟡 implémenté, à valider en lab |
+| **M4 — Intégration** | Front branché sur l'API réelle, Dockerfile, Hugging Face Spaces, démo | ⬜ à faire |
 
-**Non implémenté (Milestones 2–4) :** backend FastAPI + CrewAI, agents JWT/RLS
-réels, scope.txt enforced côté serveur, lab Supabase vulnérable, déploiement
-(Vercel + Hugging Face Spaces), rapport LLM (Groq/Gemini).
+Le front reste utilisable **sans backend** : le moteur `lib/mock/engine.ts`
+rejoue 12 findings réalistes (5 JWT + 7 RLS), avec preuves HTTP, latence et
+filtrage. Les routes `app/api/scan/jwt`, `app/api/scan/rls` et
+`app/api/report/{id}` sont des **contrats mock** (`x-suparalph-mock: true`).
+
+Le backend réel expose `/scan/jwt`, `/scan/rls`, `/scans`, `/report/{id}` et
+`/scans/{id}/synthesize`. Il fonctionne hors-ligne (synthèse heuristique) et ne
+persiste **aucun** token, payload ou clé anon.
+
+**Reste à faire :** lab Supabase seedé et preuves JWT/RLS de bout en bout,
+branchement du front (`NEXT_PUBLIC_API_URL`), Dockerfile + HF Spaces, rapport
+jury rempli. Voir `docs/CYBERSECURITY-ROADMAP.md`.
 
 ### Honnêteté du catalogue
 
-« 277 vecteurs d'attaque » est l'objectif du catalogue complet. Dans ce
-Milestone : **15 vecteurs actifs, prouvés de bout en bout sur le lab** (les
-12 ci-dessus + canaris). Le reste arrive par lots documentés.
+« 277 vecteurs d'attaque » est l'objectif du catalogue complet. Aujourd'hui :
+**12 findings de démonstration** (5 JWT + 7 RLS) et **11 contrôles JWT
+réellement implémentés** dans le backend. Les findings du mock qui ne sont pas
+encore reproductibles par le backend sont listés sans détour dans
+`docs/M2-BACKEND-SPEC.md` §11. Aucun chiffre n'est gonflé pour le jury.
+
+## Documentation
+
+| Document | Contenu |
+|---|---|
+| `docs/CYBERSECURITY-ROADMAP.md` | roadmap projet, sprint PFE 8 semaines, plan d'étude 12 mois |
+| `docs/M2-BACKEND-SPEC.md` | spec FastAPI : routes, scope, JWT, RLS, synthèse, écarts connus |
+| `docs/RAPPORT-AUDIT-TEMPLATE.md` | rapport d'audit bilingue FR/EN pour le jury |
+| `lab/juice-shop/README.md` | lab Docker local + preuves HTTP reproductibles |
 
 ## Stack
 
@@ -68,7 +95,7 @@ Milestone : **15 vecteurs actifs, prouvés de bout en bout sur le lab** (les
 | Style | Tailwind CSS — tokens maison (fond navy `#0D1420`, surface ardoise `#151F33`, texte `#E9ECF2`, accent signal `#FF6B3D`) |
 | Typo | Fraunces (display) + Space Grotesk (texte) + IBM Plex Mono (données) via `next/font` |
 | i18n | FR / EN — `app/[locale]/` + `lib/i18n/dictionaries.ts`, cookie `suparalph_lang` |
-| Déploiement cible | Vercel (front) + Hugging Face Spaces Docker (backend, M2) |
+| Déploiement cible | Vercel (front) + Hugging Face Spaces Docker (backend, M4) |
 | Licence | Usage autorisé uniquement — voir `scope.txt` |
 
 ## Structure
@@ -82,17 +109,22 @@ components/dashboard/    Console, ScanForm, FindingItem, HistoryPanel
 lib/i18n/dictionaries.ts FR + EN (une source de vérité, typée)
 lib/mock/                types, findings (preuves HTTP), engine (scan simulé)
 lib/report.ts            export JSON / Markdown du rapport
-scope.txt                périmètre des cibles — lu par le backend (M2)
+backend/app/             FastAPI M2/M3 : scope, JWT, RLS, synthèse, rapport
+backend/tests/           51 tests, zéro réseau (httpx mocké)
+docs/                    roadmap, spec backend, template de rapport jury
+lab/juice-shop/          Docker Compose local + demo.ps1 (preuves HTTP)
+scope.txt                périmètre des cibles — lu par le backend
 ```
 
 ## Règles d'éthique & sécurité
 
-- **Lecture d'abord.** Aucune attaque destructive (pas de DROP/DELETE/DoS).
-  La seule écriture possible côté agent RLS est un **canari réversible**,
-  uniquement si l'utilisateur l'autorise explicitement.
+- **Lecture d'abord.** Le backend actuel n'effectue que des `GET`. Aucune
+  attaque destructive (pas de DROP/DELETE/DoS). Un **canari réversible** est
+  prévu pour prouver les failles d'écriture, mais n'est pas implémenté.
 - **Zéro secret persisté.** Tokens et clés vivent en mémoire de session,
   jamais en base, jamais dans les logs, jamais dans `localStorage`
   (l'historique local ne stocke que des *résultats*, sans credentials).
-- **Scope strict.** Toute cible absente de `scope.txt` → refus automatique (M2).
+- **Scope strict.** Toute cible absente de `scope.txt` → refus HTTP 403 avant
+  le premier paquet (implémenté et testé).
 - **Preuves ou pas de finding.** Un finding sans réponse HTTP capturée est
   classé « observation — non exploitée », jamais « vulnérabilité confirmée ».

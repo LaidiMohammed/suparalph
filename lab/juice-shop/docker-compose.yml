@@ -1,0 +1,25 @@
+name: suparalph-lab-juice-shop
+
+services:
+  juice-shop:
+    image: bkimminich/juice-shop:latest
+    container_name: suparalph-juice-shop
+    init: true
+    ports:
+      # Loopback uniquement : le lab n'est jamais exposé au réseau local.
+      - "127.0.0.1:3000:3000"
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:3000/').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))",
+        ]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 40s

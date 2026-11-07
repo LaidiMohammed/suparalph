@@ -1,0 +1,15 @@
+# ==========================================================================
+# scope.txt — Lab Juice Shop (local uniquement)
+# ==========================================================================
+# Cible d'entraînement : conteneur Docker sur la boucle locale.
+# Aucune entrée publique, aucun domaine tiers, aucun wildcard.
+#
+# Utilisation :
+#   $env:SCOPE_FILE = "lab/juice-shop/scope.txt"
+#   (puis lancer le backend ; /scan/rls reste réservé à Supabase)
+# ==========================================================================
+
+http://localhost:3000
+http://127.0.0.1:3000
+localhost:3000
+127.0.0.1:3000

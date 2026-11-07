@@ -1,9 +1,10 @@
-# SupaRalph — Backend (Milestone 2)
+# SupaRalph — Backend (Milestones 2 & 3)
 
-Backend FastAPI de l'audit SupaRalph : analyse JWT et sonde RLS/PostgREST,
-avec **scope.txt appliqué côté serveur avant toute requête réseau**.
-Milestone 3 (agents CrewAI + synthèse LLM) et Milestone 4 (bascule front,
-déploiement) viendront ensuite — voir `../README.md`.
+Backend FastAPI de l'audit SupaRalph : analyse JWT, sonde RLS/PostgREST et
+synthèse des findings, avec **`scope.txt` appliqué côté serveur avant toute
+requête réseau**. Milestone 3 implémenté (CrewAI optionnel → Groq/Gemini →
+heuristique). Milestone 4 (bascule front, déploiement HF Spaces) à venir.
+Spécification détaillée : `../docs/M2-BACKEND-SPEC.md`.
 
 ## Démarrage
 
@@ -20,12 +21,15 @@ uvicorn app.main:app --reload --port 8000
 > (ou un Python réel installé). Le venv a déjà été créé et les deps installées.
 
 Variables d'environnement : `SCOPE_FILE` (défaut : `../scope.txt`),
-`SUPARALPH_DB` (défaut : `./suparalph.db`, gitignorée).
+`SUPARALPH_DB` (défaut : `./suparalph.db`, gitignorée), `GROQ_API_KEY` puis
+`GEMINI_API_KEY`/`GOOGLE_API_KEY` pour la synthèse LLM. Aucun `.env` n'est
+chargé automatiquement : exporter les variables dans le shell ou les déclarer
+comme secrets de déploiement.
 
 ## Tests
 
 ```bash
-pytest -q     # 36 tests — aucun accès réseau (transport mocké)
+pytest -q     # 51 tests — aucun accès réseau (transport mocké)
 ```
 
 ## Endpoints
@@ -35,6 +39,7 @@ pytest -q     # 36 tests — aucun accès réseau (transport mocké)
 | GET | `/health` | état + lecture du scope |
 | POST | `/scan/jwt` | analyse d'un token (format, alg=none, kid, exp, weak secrets HS, vérification si `secret` fourni) |
 | POST | `/scan/rls` | sonde GET lecture seule sur `/rest/v1/{table}` avec la clé anon — **refus 403 si hors scope** |
+| POST | `/scans/{id}/synthesize` | synthèse : CrewAI → Groq/Gemini → heuristique, mode explicite |
 | GET | `/scans` | historique (50 derniers) |
 | GET | `/scans/{id}` | détail + findings |
 | GET | `/report/{id}` | rapport Markdown (téléchargeable) |
@@ -57,7 +62,10 @@ Aucune clé n'est persistée ni loggée. Le résultat porte `mode: heuristic | l
   URL complète (schéma/chemin ignorés). Commentaires `#` acceptés.
 - **Lecture seule.** La sonde RLS ne fait que des GET. Aucune écriture, aucun canari ici.
 - **Zéro secret persisté.** Tokens et clés anon en mémoire de requête uniquement.
-  La base ne stocke ni token, ni payload, ni clé : kind, cible (hôte), date, verdicts, flags.
+  La base ne stocke ni token, ni payload, ni clé : kind, cible (hôte), date,
+  verdicts, flags, et la preuve HTTP tronquée (sans la clé, remplacée par
+  `<clé anon>`). La preuve peut contenir des lignes échantillons : caviardage
+  PII prévu en M4.
 - **Honnêteté des verdicts.** `200` + lignes ⇒ clé anon lit des données (finding high).
   `200` + `[]` ⇒ **inconclusif** (PostgREST renvoie 200 même filtré par RLS) — conclusion valable uniquement sur lab seedé.
   `alg=none` déclaré ⇒ finding critique sur la **déclaration** ; la confirmation serveur relève du lab/pentest manuel.
@@ -70,9 +78,15 @@ alignement complet (bilingue, cvss, cwe, recommandation) + passage du front via
 
 ## Lab de validation
 
-Le lab Supabase vulnérable est à reproduire via les migrations/seed décrits dans
-`../README.md` (Milestone 2 — à venir). Tant que le lab n'est pas seedé, interpréter
-les verdicts `inconclusive` sur cible vide comme non concluants — jamais comme un pass.
+Deux labs, deux usages :
+
+- `../lab/juice-shop/` — lab Docker local (Juice Shop) pour la méthodologie
+  HTTP et la démo reproductible. **Pas** une preuve Supabase : `/scan/rls`
+  cible PostgREST, pas Juice Shop.
+- Lab Supabase seedé (à créer en S2, voir `../docs/CYBERSECURITY-ROADMAP.md`) —
+  preuves JWT/RLS de bout en bout. Tant que le lab n'est pas seedé, interpréter
+  les verdicts `inconclusive` sur cible vide comme non concluants — jamais
+  comme un pass.
 
 ## Déploiement
 
