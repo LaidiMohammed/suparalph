@@ -9,18 +9,27 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        paper: "#F6F4EE",
-        "paper-deep": "#EDEAE0",
-        ink: "#171512",
-        "ink-soft": "#3C3831",
-        surface: "#FFFFFF",
-        accent: "#E4572E",
-        "accent-ink": "#C2401C",
-        critical: "#B3261E",
-        high: "#C2410C",
-        medium: "#A16207",
-        pass: "#1F7A3D",
-        info: "#3F4F5F",
+        /* Fond de page — navy graphite */
+        paper: "#0D1420",
+        /* Sections surélevées — ardoise bleue */
+        "paper-deep": "#111B2E",
+        /* Surface des cartes */
+        surface: "#151F33",
+        /* Bandes profondes — footer, section preuves */
+        deep: "#0A101C",
+        /* Texte principal — off-white froid */
+        ink: "#E9ECF2",
+        "ink-soft": "#A7B2C6",
+        /* Accent signal — orange sécurité, calibré pour fond sombre */
+        accent: "#FF6B3D",
+        "accent-hover": "#FF8560",
+        "accent-ink": "#FF9E6E",
+        onaccent: "#1A120B",
+        critical: "#FF5A4E",
+        high: "#FF8A3C",
+        medium: "#E3B341",
+        pass: "#43D890",
+        info: "#93A9C9",
       },
       fontFamily: {
         display: ["var(--font-fraunces)", "Georgia", "serif"],
@@ -62,7 +71,7 @@ const config: Config = {
         riseIn: "riseIn 0.5s cubic-bezier(0.22, 1, 0.36, 1) both",
       },
       boxShadow: {
-        dossier: "0 1px 0 rgba(23,21,18,0.9), 0 12px 32px -12px rgba(23,21,18,0.35)",
+        dossier: "0 1px 0 rgba(233,236,242,0.08), 0 16px 40px -16px rgba(0,0,0,0.7)",
       },
     },
   },

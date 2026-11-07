@@ -48,7 +48,7 @@ Milestone : **15 vecteurs actifs, prouvés de bout en bout sur le lab** (les
 | Couche | Choix |
 |---|---|
 | Framework | Next.js 14 (App Router) + TypeScript strict |
-| Style | Tailwind CSS — tokens maison (paper / ink / accent `#E4572E`) |
+| Style | Tailwind CSS — tokens maison (fond navy `#0D1420`, surface ardoise `#151F33`, texte `#E9ECF2`, accent signal `#FF6B3D`) |
 | Typo | Fraunces (display) + Space Grotesk (texte) + IBM Plex Mono (données) via `next/font` |
 | i18n | FR / EN — `app/[locale]/` + `lib/i18n/dictionaries.ts`, cookie `suparalph_lang` |
 | Déploiement cible | Vercel (front) + Hugging Face Spaces Docker (backend, M2) |

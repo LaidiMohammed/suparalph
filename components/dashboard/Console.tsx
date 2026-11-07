@@ -245,7 +245,7 @@ export default function Console({ locale, dict }: { locale: Locale; dict: Dictio
               <h1 className="font-display text-base font-black leading-tight tracking-tight sm:text-lg">
                 {dict.app.title}
               </h1>
-              <p className="hidden items-center gap-1.5 font-mono text-[8px] uppercase tracking-signage text-ink/45 sm:flex">
+              <p className="hidden items-center gap-1.5 font-mono text-[8px] uppercase tracking-signage text-ink/60 sm:flex">
                 <Lock size={9} aria-hidden="true" className="text-pass" />
                 {dict.app.subtitle}
               </p>
@@ -272,7 +272,7 @@ export default function Console({ locale, dict }: { locale: Locale; dict: Dictio
                 </span>
                 <h2 className="-mt-10 font-display text-2xl font-bold tracking-tight">{dict.app.idle.title}</h2>
                 <p className="mt-3 max-w-sm text-sm leading-relaxed text-ink-soft">{dict.app.idle.sub}</p>
-                <p className="mt-8 max-w-xs font-mono text-[8px] uppercase leading-relaxed tracking-signage text-ink/40">
+                <p className="mt-8 max-w-xs font-mono text-[8px] uppercase leading-relaxed tracking-signage text-ink/55">
                   {dict.app.idle.hint}
                 </p>
               </div>
@@ -287,7 +287,7 @@ export default function Console({ locale, dict }: { locale: Locale; dict: Dictio
                 <button
                   type="button"
                   onClick={reset}
-                  className="mt-6 inline-flex items-center gap-2 rounded-hard border border-ink px-5 py-3 font-mono text-[10px] font-bold uppercase tracking-signage text-ink transition-colors hover:bg-ink hover:text-paper"
+                  className="mt-6 inline-flex items-center gap-2 rounded-hard border border-ink px-5 py-3 font-mono text-[10px] font-bold uppercase tracking-signage text-ink transition-colors hover:bg-accent hover:text-onaccent"
                 >
                   <RotateCcw size={13} aria-hidden="true" />
                   {dict.app.summary.newScan}
@@ -328,7 +328,7 @@ export default function Console({ locale, dict }: { locale: Locale; dict: Dictio
                     <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
                       <div>
                         <Stamp text={dict.app.summary.reportStamp} tone="accent" className="text-xs" />
-                        <p className="mt-3 font-mono text-[8px] uppercase tracking-signage text-ink/40">
+                        <p className="mt-3 font-mono text-[8px] uppercase tracking-signage text-ink/55">
                           {dict.app.summary.model}
                         </p>
                         <div className="mt-4 flex flex-wrap gap-6">
@@ -354,7 +354,7 @@ export default function Console({ locale, dict }: { locale: Locale; dict: Dictio
                         <button
                           type="button"
                           onClick={exportJson}
-                          className="inline-flex items-center justify-center gap-2 rounded-hard border border-ink px-4 py-2.5 font-mono text-[10px] font-bold uppercase tracking-signage text-ink transition-colors hover:bg-ink hover:text-paper"
+                          className="inline-flex items-center justify-center gap-2 rounded-hard border border-ink px-4 py-2.5 font-mono text-[10px] font-bold uppercase tracking-signage text-ink transition-colors hover:bg-accent hover:text-onaccent"
                         >
                           <FileJson2 size={14} aria-hidden="true" />
                           {dict.app.summary.exportJson}
@@ -362,7 +362,7 @@ export default function Console({ locale, dict }: { locale: Locale; dict: Dictio
                         <button
                           type="button"
                           onClick={exportMd}
-                          className="inline-flex items-center justify-center gap-2 rounded-hard border border-ink px-4 py-2.5 font-mono text-[10px] font-bold uppercase tracking-signage text-ink transition-colors hover:bg-ink hover:text-paper"
+                          className="inline-flex items-center justify-center gap-2 rounded-hard border border-ink px-4 py-2.5 font-mono text-[10px] font-bold uppercase tracking-signage text-ink transition-colors hover:bg-accent hover:text-onaccent"
                         >
                           <FileText size={14} aria-hidden="true" />
                           {dict.app.summary.exportMd}
@@ -387,13 +387,13 @@ export default function Console({ locale, dict }: { locale: Locale; dict: Dictio
                       Findings — {findings.length}
                     </h3>
                     <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Filtrer par sévérité / Filter by severity">
-                      <ListFilter size={13} aria-hidden="true" className="text-ink/40" />
+                      <ListFilter size={13} aria-hidden="true" className="text-ink/55" />
                       <button
                         type="button"
                         onClick={() => setFilter("all")}
                         aria-pressed={filter === "all"}
                         className={`rounded-hard border px-2 py-1 font-mono text-[9px] font-bold uppercase tracking-signage transition-colors ${
-                          filter === "all" ? "border-ink bg-ink text-paper" : "border-ink/20 text-ink/55 hover:border-ink/45 hover:text-ink"
+                          filter === "all" ? "border-accent bg-accent text-onaccent" : "border-ink/20 text-ink/55 hover:border-ink/45 hover:text-ink"
                         }`}
                       >
                         {locale === "en" ? "ALL" : "TOUS"} · {findings.length}
@@ -405,7 +405,7 @@ export default function Console({ locale, dict }: { locale: Locale; dict: Dictio
                           onClick={() => setFilter(filter === sev ? "all" : sev)}
                           aria-pressed={filter === sev}
                           className={`rounded-hard border px-2 py-1 font-mono text-[9px] font-bold uppercase tracking-signage transition-colors ${
-                            filter === sev ? "border-ink bg-ink text-paper" : "border-ink/20 text-ink/55 hover:border-ink/45 hover:text-ink"
+                            filter === sev ? "border-accent bg-accent text-onaccent" : "border-ink/20 text-ink/55 hover:border-ink/45 hover:text-ink"
                           }`}
                         >
                           {sevLabel(locale, sev)} · {counts[sev]}
@@ -427,7 +427,7 @@ export default function Console({ locale, dict }: { locale: Locale; dict: Dictio
                       </li>
                     ))}
                     {filtered.length === 0 && (
-                      <li className="flex items-center gap-2 rounded-hard border border-dashed border-ink/20 px-4 py-6 font-mono text-[10px] uppercase tracking-signage text-ink/40">
+                      <li className="flex items-center gap-2 rounded-hard border border-dashed border-ink/20 px-4 py-6 font-mono text-[10px] uppercase tracking-signage text-ink/55">
                         <CircleDashed size={14} aria-hidden="true" />
                         {status === "running" ? (locale === "en" ? "Waiting for first proof…" : "En attente de la première preuve…") : "—"}
                       </li>

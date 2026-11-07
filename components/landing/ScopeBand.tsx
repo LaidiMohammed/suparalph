@@ -34,15 +34,15 @@ export default function ScopeBand({ dict }: { dict: Dictionary }) {
             <div className="flex items-center gap-2 border-b hairline bg-paper px-4 py-2.5">
               <FileText size={14} aria-hidden="true" className="text-accent-ink" />
               <span className="font-mono text-[11px] font-bold text-ink">scope.txt</span>
-              <span className="ml-auto font-mono text-[9px] uppercase tracking-signage text-ink/40">
+              <span className="ml-auto font-mono text-[9px] uppercase tracking-signage text-ink/55">
                 racine du backend
               </span>
             </div>
             <pre className="codeblock overflow-x-auto p-5 text-ink-soft">
               <code>
-                <span className="text-ink/40"># scope.txt — cibles autorisées</span>
+                <span className="text-ink/55"># scope.txt — cibles autorisées</span>
                 {"\n"}
-                <span className="text-ink/40"># une URL par ligne, préfixé https://</span>
+                <span className="text-ink/55"># une URL par ligne, préfixé https://</span>
                 {"\n\n"}
                 https://atelier-demo.supabase.co
                 {"\n"}
@@ -50,13 +50,13 @@ export default function ScopeBand({ dict }: { dict: Dictionary }) {
                 {"\n"}
                 http://localhost:54321
                 {"\n\n"}
-                <span className="text-ink/40"># toute autre cible → 403 avant</span>
+                <span className="text-ink/55"># toute autre cible → 403 avant</span>
                 {"\n"}
-                <span className="text-ink/40"># le premier paquet envoyé</span>
+                <span className="text-ink/55"># le premier paquet envoyé</span>
               </code>
             </pre>
             <div className="border-t hairline px-4 py-2.5">
-              <p className="font-mono text-[9px] uppercase leading-relaxed tracking-signage text-ink/45">
+              <p className="font-mono text-[9px] uppercase leading-relaxed tracking-signage text-ink/60">
                 Application côté backend — le front n’est qu’un miroir
               </p>
             </div>

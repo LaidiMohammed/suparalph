@@ -26,7 +26,7 @@ export default function HistoryPanel({ dict, history, onSelect, onClear }: Histo
           <button
             type="button"
             onClick={onClear}
-            className="flex items-center gap-1.5 font-mono text-[9px] font-semibold uppercase tracking-signage text-ink/45 transition-colors hover:text-critical"
+            className="flex items-center gap-1.5 font-mono text-[9px] font-semibold uppercase tracking-signage text-ink/60 transition-colors hover:text-critical"
           >
             <Trash2 size={11} aria-hidden="true" />
             {dict.app.history.clear}
@@ -35,7 +35,7 @@ export default function HistoryPanel({ dict, history, onSelect, onClear }: Histo
       </div>
 
       {history.length === 0 ? (
-        <p className="py-4 text-[12px] leading-relaxed text-ink/45">{dict.app.history.empty}</p>
+        <p className="py-4 text-[12px] leading-relaxed text-ink/60">{dict.app.history.empty}</p>
       ) : (
         <ul className="mt-2 divide-y divide-ink/10">
           {history.map((scan) => {
@@ -49,7 +49,7 @@ export default function HistoryPanel({ dict, history, onSelect, onClear }: Histo
                 >
                   <div className="min-w-0 flex-1">
                     <p className="truncate font-mono text-[11px] font-semibold text-ink">{scan.targetHost}</p>
-                    <p className="mt-0.5 font-mono text-[9px] uppercase tracking-signage text-ink/45">
+                    <p className="mt-0.5 font-mono text-[9px] uppercase tracking-signage text-ink/60">
                       {new Date(scan.finishedAt).toLocaleDateString(scan.locale === "en" ? "en-GB" : "fr-FR", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" })}
                       {" · "}
                       {scan.type}

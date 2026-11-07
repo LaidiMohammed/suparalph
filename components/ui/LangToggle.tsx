@@ -17,10 +17,10 @@ export default function LangToggle({ current, variant = "dark-on-paper" }: { cur
 
   const base =
     variant === "paper-on-ink"
-      ? "border-paper/25 text-paper/70"
+      ? "border-ink/25 text-ink/70"
       : "border-ink/20 text-ink/60";
   const active =
-    variant === "paper-on-ink" ? "text-paper border-paper/60" : "text-ink border-ink";
+    variant === "paper-on-ink" ? "text-ink border-ink/60" : "text-ink border-ink";
 
   return (
     <div

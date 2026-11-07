@@ -15,15 +15,15 @@ export default function Hero({ locale, dict }: { locale: Locale; dict: Dictionar
         className="pointer-events-none absolute inset-0 bg-cover bg-center"
         style={{ backgroundImage: `url(${dossierBg.src})` }}
       />
-      {/* Voile papier pour le contraste texte ≥ 4.5:1 */}
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-paper/55" />
+      {/* Voile navy pour le contraste texte ≥ 4.5:1 */}
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-paper/40" />
       {/* Colonne d'échelle — cassure verticale volontaire */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute bottom-0 left-0 top-0 hidden w-12 select-none border-r hairline xl:block"
       >
         <div className="flex h-full flex-col items-center justify-between py-8">
-          <span className="font-mono text-[9px] uppercase tracking-signage text-ink/40 [writing-mode:vertical-rl]">
+          <span className="font-mono text-[9px] uppercase tracking-signage text-ink/55 [writing-mode:vertical-rl]">
             SupaRalph — Inspection 2026 — Papier n°001
           </span>
           <div className="flex flex-col gap-[13px]">
@@ -31,7 +31,7 @@ export default function Hero({ locale, dict }: { locale: Locale; dict: Dictionar
               <span key={i} className={`block h-px bg-ink/30 ${i % 5 === 0 ? "w-6" : "w-3"}`} />
             ))}
           </div>
-          <span className="font-mono text-[9px] uppercase tracking-signage text-ink/40 [writing-mode:vertical-rl]">
+          <span className="font-mono text-[9px] uppercase tracking-signage text-ink/55 [writing-mode:vertical-rl]">
             0 ————— 120 mm
           </span>
         </div>
@@ -58,7 +58,7 @@ export default function Hero({ locale, dict }: { locale: Locale; dict: Dictionar
           <div className="mt-9 flex flex-wrap items-center gap-4">
             <Link
               href={`${base}/app`}
-              className="group inline-flex items-center gap-3 rounded-hard bg-ink px-6 py-4 font-mono text-[11px] font-bold uppercase tracking-signage text-paper transition-colors duration-200 hover:bg-accent-ink"
+              className="group inline-flex items-center gap-3 rounded-hard bg-accent px-6 py-4 font-mono text-[11px] font-bold uppercase tracking-signage text-onaccent transition-colors duration-200 hover:bg-accent-hover"
             >
               {dict.hero.ctaPrimary}
               <ArrowRight size={16} strokeWidth={2.4} aria-hidden="true" className="transition-transform duration-200 group-hover:translate-x-1" />
@@ -72,7 +72,7 @@ export default function Hero({ locale, dict }: { locale: Locale; dict: Dictionar
             </a>
           </div>
 
-          <p className="mt-8 font-mono text-[9px] uppercase leading-relaxed tracking-signage text-ink/45">
+          <p className="mt-8 font-mono text-[9px] uppercase leading-relaxed tracking-signage text-ink/60">
             Lecture d’abord · Aucune attaque destructive · scope.txt
           </p>
         </div>
@@ -100,12 +100,12 @@ export default function Hero({ locale, dict }: { locale: Locale; dict: Dictionar
             <div className="mt-3 rounded-hard border border-critical/30 bg-critical/[0.04] p-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <SeverityBadge label={dict.hero.dossierBadge} severity="critical" />
-                <span className="font-mono text-[9px] text-ink/45">RLS-001</span>
+                <span className="font-mono text-[9px] text-ink/60">RLS-001</span>
               </div>
               <p className="mt-3 font-mono text-[11px] font-semibold leading-snug text-ink">
                 {dict.hero.dossierFinding}
               </p>
-              <pre className="codeblock mt-3 overflow-x-auto rounded-hard bg-ink p-3 text-paper/85">
+              <pre className="codeblock mt-3 overflow-x-auto rounded-hard bg-deep p-3 text-ink/85">
                 {dict.hero.dossierHttp}
               </pre>
               <p className="mt-3 font-mono text-[10px] text-ink/60">{dict.hero.dossierRows}</p>
@@ -113,7 +113,7 @@ export default function Hero({ locale, dict }: { locale: Locale; dict: Dictionar
 
             <div className="mt-4 flex items-end justify-between gap-4">
               <div>
-                <p className="font-mono text-[9px] uppercase tracking-signage text-ink/45">{dict.hero.dossierVerdict}</p>
+                <p className="font-mono text-[9px] uppercase tracking-signage text-ink/60">{dict.hero.dossierVerdict}</p>
                 <p className="mt-1 font-mono text-[10px] text-ink/55">atelier-demo · 12 findings</p>
               </div>
               <Stamp text={dict.hero.dossierStamp} tone="critical" className="text-xs" />

@@ -66,7 +66,7 @@ export default function ScanForm({ dict, running, onStart, onCancel }: ScanFormP
             {dict.app.form.targetLabel}
           </label>
           <div className="relative">
-            <Globe size={15} aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-ink/40" />
+            <Globe size={15} aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-ink/55" />
             <input
               id="target"
               name="target"
@@ -101,7 +101,7 @@ export default function ScanForm({ dict, running, onStart, onCancel }: ScanFormP
                 aria-pressed={scanType === t.value}
                 onClick={() => setScanType(t.value)}
                 className={`px-2 py-2.5 font-mono text-[11px] font-bold uppercase tracking-signage transition-colors duration-150 ${
-                  scanType === t.value ? "bg-ink text-paper" : "bg-paper text-ink/55 hover:text-ink"
+                  scanType === t.value ? "bg-accent text-onaccent" : "bg-paper text-ink/55 hover:text-ink"
                 } ${i > 0 ? "border-l border-ink/20" : ""}`}
               >
                 {t.label}
@@ -117,7 +117,7 @@ export default function ScanForm({ dict, running, onStart, onCancel }: ScanFormP
             aria-pressed={credType === "jwt"}
             onClick={() => setCredType("jwt")}
             className={`flex items-center justify-center gap-2 rounded-hard border px-3 py-2.5 font-mono text-[10px] font-bold uppercase tracking-signage transition-colors duration-150 ${
-              credType === "jwt" ? "border-ink bg-ink text-paper" : "border-ink/20 bg-paper text-ink/55 hover:border-ink/40 hover:text-ink"
+              credType === "jwt" ? "border-accent bg-accent text-onaccent" : "border-ink/20 bg-paper text-ink/55 hover:border-ink/40 hover:text-ink"
             }`}
           >
             <FileKey2 size={13} aria-hidden="true" />
@@ -128,7 +128,7 @@ export default function ScanForm({ dict, running, onStart, onCancel }: ScanFormP
             aria-pressed={credType === "anon"}
             onClick={() => setCredType("anon")}
             className={`flex items-center justify-center gap-2 rounded-hard border px-3 py-2.5 font-mono text-[10px] font-bold uppercase tracking-signage transition-colors duration-150 ${
-              credType === "anon" ? "border-ink bg-ink text-paper" : "border-ink/20 bg-paper text-ink/55 hover:border-ink/40 hover:text-ink"
+              credType === "anon" ? "border-accent bg-accent text-onaccent" : "border-ink/20 bg-paper text-ink/55 hover:border-ink/40 hover:text-ink"
             }`}
           >
             <KeyRound size={13} aria-hidden="true" />
@@ -145,19 +145,17 @@ export default function ScanForm({ dict, running, onStart, onCancel }: ScanFormP
             {credType === "jwt" ? dict.app.form.credLabelJwt : dict.app.form.credLabelAnon}
           </label>
           <div className="relative">
-            <textarea
+            <input
               id="credential"
               name="credential"
-              rows={3}
-              spellCheck={false}
+              type={showCred ? "text" : "password"}
               autoComplete="off"
               autoCapitalize="off"
+              spellCheck={false}
               value={credential}
               onChange={(e) => setCredential(e.target.value)}
               placeholder={credType === "jwt" ? dict.app.form.credPlaceholderJwt : dict.app.form.credPlaceholderAnon}
-              className={`w-full resize-none overflow-x-auto whitespace-pre rounded-hard border hairline bg-paper py-2.5 pl-3 pr-20 font-mono text-[11px] leading-relaxed text-ink placeholder:text-ink/30 focus:border-accent ${
-                showCred ? "" : "[-webkit-text-security:disc]"
-              }`}
+              className="w-full rounded-hard border hairline bg-paper py-2.5 pl-3 pr-20 font-mono text-[11px] leading-relaxed text-ink placeholder:text-ink/30 focus:border-accent"
             />
             <button
               type="button"
@@ -202,7 +200,7 @@ export default function ScanForm({ dict, running, onStart, onCancel }: ScanFormP
           <button
             type="button"
             onClick={onCancel}
-            className="inline-flex w-full items-center justify-center gap-2 rounded-hard border-2 border-critical px-4 py-3.5 font-mono text-[11px] font-bold uppercase tracking-signage text-critical transition-colors duration-200 hover:bg-critical hover:text-paper"
+            className="inline-flex w-full items-center justify-center gap-2 rounded-hard border-2 border-critical px-4 py-3.5 font-mono text-[11px] font-bold uppercase tracking-signage text-critical transition-colors duration-200 hover:bg-critical hover:text-ink"
           >
             <CircleStop size={15} aria-hidden="true" />
             {dict.app.form.cancel}
@@ -212,13 +210,13 @@ export default function ScanForm({ dict, running, onStart, onCancel }: ScanFormP
             type="button"
             onClick={submit}
             disabled={attempted && !formOk}
-            className="group inline-flex w-full items-center justify-center gap-2 rounded-hard bg-ink px-4 py-3.5 font-mono text-[11px] font-bold uppercase tracking-signage text-paper transition-colors duration-200 hover:bg-accent-ink disabled:cursor-not-allowed disabled:opacity-40"
+            className="group inline-flex w-full items-center justify-center gap-2 rounded-hard bg-accent px-4 py-3.5 font-mono text-[11px] font-bold uppercase tracking-signage text-onaccent transition-colors duration-200 hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-40"
           >
             <Play size={15} strokeWidth={2.5} aria-hidden="true" className="transition-transform duration-200 group-hover:translate-x-0.5" />
             {dict.app.form.submit}
           </button>
         )}
-        <p className="mt-3 flex items-center justify-center gap-2 font-mono text-[8px] uppercase leading-relaxed tracking-signage text-ink/40">
+        <p className="mt-3 flex items-center justify-center gap-2 font-mono text-[8px] uppercase leading-relaxed tracking-signage text-ink/55">
           <ShieldCheck size={11} aria-hidden="true" className="shrink-0 text-pass" />
           JWT · RLS · Rapport — prouvé par exploitation
         </p>

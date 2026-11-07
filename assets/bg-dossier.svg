@@ -1,26 +1,36 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
   <defs>
     <radialGradient id="vign" cx="50%" cy="42%" r="75%">
-      <stop offset="0%" stop-color="#F6F4EE" stop-opacity="0"/>
-      <stop offset="100%" stop-color="#EDEAE0"/>
+      <stop offset="0%" stop-color="#0D1420" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#070B13"/>
     </radialGradient>
 
+    <linearGradient id="scan" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FF6B3D" stop-opacity="0.10"/>
+      <stop offset="28%" stop-color="#FF6B3D" stop-opacity="0"/>
+    </linearGradient>
+
     <pattern id="grid" width="36" height="36" patternUnits="userSpaceOnUse">
-      <path d="M 36 0 H 0 V 36" fill="none" stroke="#171512" stroke-opacity="0.055" stroke-width="1"/>
+      <path d="M 36 0 H 0 V 36" fill="none" stroke="#E9ECF2" stroke-opacity="0.045" stroke-width="1"/>
     </pattern>
     <pattern id="gridLg" width="180" height="180" patternUnits="userSpaceOnUse">
-      <path d="M 180 0 H 0 V 180" fill="none" stroke="#171512" stroke-opacity="0.10" stroke-width="1.4"/>
+      <path d="M 180 0 H 0 V 180" fill="none" stroke="#E9ECF2" stroke-opacity="0.085" stroke-width="1.4"/>
+    </pattern>
+    <pattern id="dots" width="36" height="36" patternUnits="userSpaceOnUse">
+      <circle cx="1" cy="1" r="1.1" fill="#E9ECF2" fill-opacity="0.09"/>
     </pattern>
   </defs>
 
-  <!-- Base papier + vignettage même famille de teinte -->
-  <rect width="1600" height="900" fill="#F6F4EE"/>
+  <!-- Base navy graphite + vignettage -->
+  <rect width="1600" height="900" fill="#0D1420"/>
   <rect width="1600" height="900" fill="url(#grid)"/>
   <rect width="1600" height="900" fill="url(#gridLg)"/>
+  <rect width="1600" height="900" fill="url(#dots)" opacity="0.5"/>
+  <rect width="1600" height="900" fill="url(#scan)"/>
   <rect width="1600" height="900" fill="url(#vign)"/>
 
-  <!-- Courbes de niveau topographiques — bas droite -->
-  <g fill="none" stroke="#E4572E" stroke-opacity="0.16" stroke-width="1.6" stroke-linecap="round">
+  <!-- Courbes de niveau — bas droite, accent signal -->
+  <g fill="none" stroke="#FF6B3D" stroke-opacity="0.20" stroke-width="1.6" stroke-linecap="round">
     <path d="M 1740 980 C 1560 930 1430 1010 1330 900 C 1235 795 1300 655 1470 640 C 1640 626 1760 760 1740 980 Z"/>
     <path d="M 1680 950 C 1535 906 1435 965 1355 875 C 1278 790 1335 700 1485 690 C 1635 680 1720 770 1680 950 Z"/>
     <path d="M 1622 918 C 1518 884 1445 925 1385 850 C 1328 781 1375 745 1495 740 C 1615 735 1640 800 1622 918 Z"/>
@@ -29,14 +39,14 @@
   </g>
 
   <!-- Barres de caviardage fantômes — gauche -->
-  <g fill="#171512" fill-opacity="0.05">
+  <g fill="#E9ECF2" fill-opacity="0.055">
     <rect x="150" y="215" width="330" height="26" rx="2"/>
     <rect x="150" y="262" width="215" height="26" rx="2"/>
     <rect x="150" y="309" width="275" height="26" rx="2"/>
   </g>
 
   <!-- Marques de cadrage dossier -->
-  <g stroke="#171512" stroke-opacity="0.35" stroke-width="2">
+  <g stroke="#E9ECF2" stroke-opacity="0.40" stroke-width="2">
     <path d="M 34 74 V 34 H 74"/>
     <path d="M 1526 34 H 1566 V 74"/>
     <path d="M 34 826 V 866 H 74"/>
@@ -44,16 +54,19 @@
   </g>
 
   <!-- Réticules d'alignement -->
-  <g stroke="#171512" stroke-opacity="0.22" stroke-width="1.5" fill="none">
+  <g stroke="#E9ECF2" stroke-opacity="0.25" stroke-width="1.5" fill="none">
     <circle cx="1180" cy="150" r="16"/>
     <path d="M 1180 118 V 182 M 1148 150 H 1212"/>
     <circle cx="330" cy="660" r="16"/>
     <path d="M 330 628 V 692 M 298 660 H 362"/>
   </g>
 
-  <!-- Tampon fantôme : anneaux concentriques haut droite -->
-  <g fill="none" stroke="#171512" stroke-opacity="0.06" stroke-width="10">
+  <!-- Tampon fantôme haut droite -->
+  <g fill="none" stroke="#FF6B3D" stroke-opacity="0.09" stroke-width="10">
     <circle cx="1495" cy="105" r="96"/>
     <circle cx="1495" cy="105" r="66"/>
   </g>
+
+  <!-- Ligne de scan — diagonale signature -->
+  <path d="M 0 900 L 1600 0" stroke="#FF6B3D" stroke-opacity="0.10" stroke-width="1.4" stroke-dasharray="14 10"/>
 </svg>

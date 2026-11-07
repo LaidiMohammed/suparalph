@@ -47,7 +47,7 @@ export default function NavBar({ locale, dict }: { locale: Locale; dict: Diction
           <LangToggle current={locale} />
           <Link
             href={`${base}/app`}
-            className="hidden items-center gap-2 rounded-hard bg-ink px-3.5 py-2 font-mono text-[10px] font-semibold uppercase tracking-signage text-paper transition-colors duration-200 hover:bg-accent-ink hover:text-paper sm:inline-flex"
+            className="hidden items-center gap-2 rounded-hard bg-accent px-3.5 py-2 font-mono text-[10px] font-semibold uppercase tracking-signage text-onaccent transition-colors duration-200 hover:bg-accent-hover hover:text-onaccent sm:inline-flex"
           >
             {dict.nav.cta}
             <ArrowRight size={13} strokeWidth={2.2} aria-hidden="true" />
@@ -80,7 +80,7 @@ export default function NavBar({ locale, dict }: { locale: Locale; dict: Diction
             <Link
               href={`${base}/app`}
               onClick={() => setOpen(false)}
-              className="mt-2 flex items-center justify-center gap-2 rounded-hard bg-ink px-3 py-3 font-mono text-xs font-semibold uppercase tracking-signage text-paper"
+              className="mt-2 flex items-center justify-center gap-2 rounded-hard bg-accent px-3 py-3 font-mono text-xs font-semibold uppercase tracking-signage text-onaccent"
             >
               {dict.nav.cta}
               <ArrowRight size={14} aria-hidden="true" />

@@ -6,9 +6,9 @@ import SeverityBadge from "@/components/ui/SeverityBadge";
 function ResponseBlock({ raw }: { raw: string }) {
   const lines = raw.split("\n");
   return (
-    <pre className="codeblock overflow-x-auto rounded-hard bg-ink p-4 leading-relaxed">
+    <pre className="codeblock overflow-x-auto rounded-hard bg-deep p-4 leading-relaxed">
       {lines.map((line, i) => {
-        let cls = "text-paper/80";
+        let cls = "text-ink/80";
         if (/^HTTP\/1\.1 [23]/.test(line)) cls = "text-emerald-400 font-semibold";
         else if (/^HTTP\/1\.1 [45]/.test(line)) cls = "text-red-400 font-semibold";
         else if (/^(GET|POST|PUT|DELETE|PATCH) /.test(line)) cls = "text-accent";
@@ -56,7 +56,7 @@ export default function FindingItem({ finding, locale, dict, expanded, onToggle 
         <ChevronDown
           size={16}
           aria-hidden="true"
-          className={`shrink-0 text-ink/40 transition-transform duration-300 ${expanded ? "rotate-180" : ""}`}
+          className={`shrink-0 text-ink/55 transition-transform duration-300 ${expanded ? "rotate-180" : ""}`}
         />
       </button>
 
@@ -94,7 +94,7 @@ export default function FindingItem({ finding, locale, dict, expanded, onToggle 
             </p>
           </div>
 
-          <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-[9px] uppercase tracking-signage text-ink/45">
+          <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-[9px] uppercase tracking-signage text-ink/60">
             {finding.cvss !== null && (
               <span>
                 {dict.app.finding.cvss} — <b className="text-ink">{finding.cvss.toFixed(1)}</b>

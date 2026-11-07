@@ -52,7 +52,7 @@ interface Step {
 }
 
 /** Séquence de découverte des findings : étalée, avec jitter, jamais d'un coup. */
-function buildTimeline(type: ScanType): { steps: Step[]; jwtDone: number; rlsDone: number; reportDone: number } {
+function buildTimeline(type: ScanType): { steps: Step[]; jwtDone: number; rlsDone: number } {
   const steps: Step[] = [];
   const t = (ms: number) => jitter(ms);
 
@@ -69,16 +69,14 @@ function buildTimeline(type: ScanType): { steps: Step[]; jwtDone: number; rlsDon
   }
   const jwtDone = type === "rls" ? 0 : t(8300);
   const rlsDone = type === "jwt" ? 0 : t(rlsOffset + 500 + FINDINGS_BY_PHASE.rls.length * 1150 + 400);
-  const lastEvent = Math.max(...steps.map((s) => s.delay), jwtDone, rlsDone, 1000);
-  const reportDone = lastEvent + 1600;
-  return { steps, jwtDone, rlsDone, reportDone };
+  return { steps, jwtDone, rlsDone };
 }
 
 export function startMockScan(config: ScanConfig, locale: string, handlers: ScanHandlers): ScanHandle {
   const timers: ReturnType<typeof setTimeout>[] = [];
   const startedAt = Date.now();
   const findings: Finding[] = [];
-  const { steps, jwtDone, rlsDone, reportDone } = buildTimeline(config.type);
+  const { steps, jwtDone, rlsDone } = buildTimeline(config.type);
 
   const schedule = (delay: number, fn: () => void) => {
     timers.push(setTimeout(fn, Math.max(0, delay)));
@@ -102,16 +100,15 @@ export function startMockScan(config: ScanConfig, locale: string, handlers: Scan
     });
   }
 
-  // Synthèse du rapport puis résultat final
-  const reportStart = Math.min(
-    ...[
-      config.type !== "jwt" ? rlsDone : Infinity,
-      config.type !== "rls" ? jwtDone : Infinity,
-    ].filter((v) => v !== Infinity),
-    reportDone - 1500,
+  // Synthèse : démarre APRÈS la fin de toutes les phases d'attaque, pas avant
+  const attackEnd = Math.max(
+    config.type !== "jwt" ? rlsDone : 0,
+    config.type !== "rls" ? jwtDone : 0,
   );
+  const reportStart = attackEnd + 100;
+  const finalReportDone = reportStart + 1600;
   schedule(reportStart, () => handlers.onPhase("report", "running"));
-  schedule(reportDone, () => {
+  schedule(finalReportDone, () => {
     handlers.onPhase("report", "done");
     const finishedAt = Date.now();
     const result: ScanResult = {

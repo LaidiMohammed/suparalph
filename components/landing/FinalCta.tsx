@@ -24,7 +24,7 @@ export default function FinalCta({ locale, dict }: { locale: Locale; dict: Dicti
         </div>
         <Link
           href={`/${locale}/app`}
-          className="group inline-flex shrink-0 items-center gap-3 rounded-hard border-2 border-ink bg-transparent px-7 py-4 font-mono text-[11px] font-bold uppercase tracking-signage text-ink transition-all duration-200 hover:border-accent-ink hover:bg-ink hover:text-paper"
+          className="group inline-flex shrink-0 items-center gap-3 rounded-hard border-2 border-ink bg-transparent px-7 py-4 font-mono text-[11px] font-bold uppercase tracking-signage text-ink transition-all duration-200 hover:border-accent hover:bg-accent hover:text-onaccent"
         >
           {dict.finalCta.cta}
           <ArrowRight size={16} strokeWidth={2.4} aria-hidden="true" className="transition-transform duration-200 group-hover:translate-x-1" />

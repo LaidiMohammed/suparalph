@@ -5,8 +5,8 @@ export default function Ticker({ dict }: { dict: Dictionary }) {
   const doubled = [...items, ...items];
   return (
     <div className="flex items-stretch border-b hairline bg-paper-deep/60" aria-hidden="true">
-      <div className="flex shrink-0 items-center border-r hairline bg-ink px-3 py-2 sm:px-4">
-        <span className="font-mono text-[9px] font-bold uppercase tracking-signage text-paper">
+      <div className="flex shrink-0 items-center border-r hairline bg-accent px-3 py-2 sm:px-4">
+        <span className="font-mono text-[9px] font-bold uppercase tracking-signage text-onaccent">
           {dict.ticker.label}
         </span>
       </div>
