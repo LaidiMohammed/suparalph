@@ -1,20 +1,20 @@
 # ==========================================================================
-# scope.txt — SupaRalph · Périmètre des cibles autorisées
+# scope.txt â€” SupaRalph Â· PÃ©rimÃ¨tre des cibles autorisÃ©es
 # ==========================================================================
 # Une URL (ou host) par ligne. Le backend refuse TOUTE autre cible avec
 # HTTP 403 avant d'envoyer le premier paquet.
 #
-# Règles :
-#   - ne déclarez que des cibles que vous possédez ou pour lesquelles vous
-#     disposez d'une autorisation écrite ;
-#   - les cibles locales (développement / lab) sont autorisées ;
-#   - ce fichier est lu au démarrage du backend et à chaque scan.
+# RÃ¨gles :
+#   - ne dÃ©clarez que des cibles que vous possÃ©dez ou pour lesquelles vous
+#     disposez d'une autorisation Ã©crite ;
+#   - les cibles locales (dÃ©veloppement / lab) sont autorisÃ©es ;
+#   - ce fichier est lu au dÃ©marrage du backend et Ã  chaque scan.
 #
-# Format : host ou URL complète. Les wildcards (*.supabase.co) ne sont PAS
-# supportées volontairement — chaque cible doit être déclarée explicitement.
+# Format : host ou URL complÃ¨te. Les wildcards (*.supabase.co) ne sont PAS
+# supportÃ©es volontairement â€” chaque cible doit Ãªtre dÃ©clarÃ©e explicitement.
 # ==========================================================================
 
-# --- Lab d'entraînement (projet Supabase dédié, RLS volontairement affaiblie)
+# --- Lab d'entraÃ®nement (projet Supabase dÃ©diÃ©, RLS volontairement affaiblie)
 https://atelier-demo.supabase.co
 
 # --- Staging du projet SI (exemple)

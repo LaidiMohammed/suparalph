@@ -1,5 +1,5 @@
 -- ==========================================================================
--- Lab SupaRalph — données seed (fictives). Marqueurs CANARY-RLS-* détectables
+-- Lab SupaRalph - donnees seed (fictives). Marqueurs CANARY-RLS-* detectables
 -- et supprimables : delete from public.scan_canaries where marker like 'CANARY-RLS-%';
 -- ==========================================================================
 
@@ -11,10 +11,10 @@ insert into public.profiles (email, full_name) values
 on conflict (email) do nothing;
 
 insert into public.internal_notes (author, content) values
-  ('system',  'Le compte admin par défaut a été désactivé le 2026-10-01 — ne pas réactiver sans ticket ops-114.'),
-  ('alice',   'Rotation des clés de seed prévue le 2026-11-15.'),
-  ('bob',     'Le endpoint /rest/v1/internal_notes ne doit jamais être public.'),
-  ('system',  'CANARY-RLS-SEED-001 — note interne de calibrage lab')
+  ('system',  'Le compte admin par defaut a ete desactive le 2026-10-01 - ne pas reactiver sans ticket ops-114.'),
+  ('alice',   'Rotation des cles de seed prevue le 2026-11-15.'),
+  ('bob',     'Le endpoint /rest/v1/internal_notes ne doit jamais etre public.'),
+  ('system',  'CANARY-RLS-SEED-001 - note interne de calibrage lab')
 on conflict do nothing;
 
 insert into public.secrets (service, value) values
