@@ -62,8 +62,8 @@ const fr = {
       {
         num: "02",
         name: "Audit RLS",
-        desc: "Lecture des tables sensibles via PostgREST avec votre clé anon — sessions, profiles, orders. L'agent tente aussi une écriture canari non destructive, uniquement si vous l'autorisez.",
-        checks: ["SELECT anon sur tables sensibles", "INSERT canari (optionnel)", "policy using(true)", "service_role dans le JS client"],
+        desc: "Lecture des tables sensibles via PostgREST avec votre clé anon — sessions, profiles, orders. Sonde en lecture seule : aucune écriture, aucun canari automatique. Le lab fournit une table canari dédiée pour un test manuel explicitement autorisé.",
+        checks: ["SELECT anon sur tables sensibles", "lecture seule (aucune écriture)", "policy using(true)", "service_role dans le JS client"],
       },
       {
         num: "03",
@@ -90,6 +90,7 @@ const fr = {
     eyebrow: "DÉTECTIONS",
     title: "Ce que SupaRalph sait prouver.",
     sub: "Catalogue de démonstration : 12 findings (5 JWT + 7 RLS) avec preuves HTTP. Le backend implémente 11 contrôles JWT et une sonde RLS. Le catalogue complet de 277 vecteurs reste un objectif, jamais présenté comme acquis.",
+    note: "Catalogue complet : 277 vecteurs documentés — MVP : 12 findings de démonstration, 11 contrôles JWT, 1 sonde RLS.",
     items: [
       { code: "JWT-001", label: "alg:none accepté par l'API", sev: "critique" },
       { code: "JWT-002", label: "Confusion HS256↔RS256", sev: "elevé" },
@@ -120,7 +121,7 @@ const fr = {
     rules: [
       { k: "LECTURE D'ABORD", v: "Aucune attaque destructive : pas de DROP, pas de DELETE, pas de déni de service." },
       { k: "MÉMOIRE UNIQUEMENT", v: "Tokens et clés ne sont jamais écrits en base ni sur disque. Session en mémoire, puis oubli." },
-      { k: "ÉCRITURE CANARI", v: "Une insertion canari est tentée uniquement si vous cochez « test actif » — réversible, tracée, jamais destructrice." },
+      { k: "LECTURE SEULE", v: "Le backend n'effectue que des GET. Le lab fournit une table canari pour un test d'écriture manuel et borné, jamais automatisé." },
     ],
   },
   faq: {
@@ -137,7 +138,7 @@ const fr = {
       },
       {
         q: "Que fait le LLM, exactement ?",
-        a: "Uniquement la synthèse du rapport : priorisation, explications et recommandations à partir des preuves récoltées. Le LLM ne décide pas du périmètre, n'invente pas de preuves et ne valide pas les exploits — c'est le rôle des agents d'attaque.",
+        a: "Uniquement la synthèse du rapport : priorisation, explications et recommandations à partir des preuves récoltées. Le LLM ne décide pas du périmètre, n'invente pas de preuves et ne valide pas les exploits — c'est le rôle de la sonde et des analyses locales.",
       },
       {
         q: "« 277 vecteurs d'attaque » — c'est tenu ?",
@@ -309,8 +310,8 @@ const en: Dictionary = {
       {
         num: "02",
         name: "RLS Audit",
-        desc: "Sensitive tables read via PostgREST with your anon key — sessions, profiles, orders. The agent also attempts one non-destructive canary write, only if you authorize it.",
-        checks: ["anon SELECT on sensitive tables", "canary INSERT (optional)", "using(true) policy", "service_role in client JS"],
+        desc: "Sensitive tables read via PostgREST with your anon key — sessions, profiles, orders. Read-only probe: no writes, no automatic canary. The lab ships a dedicated canary table for a manual, explicitly authorized test.",
+        checks: ["anon SELECT on sensitive tables", "read-only (no writes)", "using(true) policy", "service_role in client JS"],
       },
       {
         num: "03",
@@ -337,6 +338,7 @@ const en: Dictionary = {
     eyebrow: "DETECTIONS",
     title: "What SupaRalph can prove.",
     sub: "Demo catalogue: 12 findings (5 JWT + 7 RLS) with HTTP evidence. The backend implements 11 JWT checks and one RLS probe. The full 277-vector catalogue remains a goal, never presented as delivered.",
+    note: "Full catalogue: 277 documented vectors — MVP: 12 demo findings, 11 JWT checks, 1 RLS probe.",
     items: [
       { code: "JWT-001", label: "alg:none accepted by the API", sev: "critique" },
       { code: "JWT-002", label: "HS256↔RS256 confusion", sev: "elevé" },
@@ -367,7 +369,7 @@ const en: Dictionary = {
     rules: [
       { k: "READ FIRST", v: "No destructive attacks: no DROP, no DELETE, no denial of service." },
       { k: "MEMORY ONLY", v: "Tokens and keys are never written to a database or disk. Session memory, then forgotten." },
-      { k: "CANARY WRITE", v: "A canary insert is attempted only if you tick “active test” — reversible, traced, never destructive." },
+      { k: "READ ONLY", v: "The backend only issues GETs. The lab ships a canary table for a manual, bounded write test — never automated." },
     ],
   },
   faq: {
@@ -384,7 +386,7 @@ const en: Dictionary = {
       },
       {
         q: "What does the LLM do, exactly?",
-        a: "Only report synthesis: prioritization, explanations and recommendations from collected evidence. The LLM does not decide the scope, invents no proof and validates no exploit — that is the job of the attack agents.",
+        a: "Only report synthesis: prioritization, explanations and recommendations from collected evidence. The LLM does not decide the scope, invents no proof and validates no exploit — that is the job of the probe and local analyzers.",
       },
       {
         q: "“277 attack vectors” — is that delivered?",

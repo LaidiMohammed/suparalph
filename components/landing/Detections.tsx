@@ -46,7 +46,7 @@ export default function Detections({ dict }: { dict: Dictionary }) {
         </div>
 
         <p className="mt-6 font-mono text-[9px] uppercase tracking-signage text-ink/55">
-          Catalogue complet : 277 vecteurs documentés — 15 implémentés et prouvés dans le MVP
+          {dict.detections.note}
         </p>
       </div>
     </section>
