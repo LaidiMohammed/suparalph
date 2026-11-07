@@ -97,6 +97,20 @@ def get_scan(db_file: Path, scan_id: int) -> dict | None:
         conn.close()
 
 
+def update_scan_result(db_file: Path, scan_id: int, result: dict) -> bool:
+    """Réécrit result_json (utilisé pour attacher la synthèse) — ne touche pas aux findings."""
+    conn = _conn(db_file)
+    try:
+        cur = conn.execute(
+            "UPDATE scans SET result_json = ? WHERE id = ?",
+            (json.dumps(result, ensure_ascii=False), scan_id),
+        )
+        conn.commit()
+        return cur.rowcount > 0
+    finally:
+        conn.close()
+
+
 def list_scans(db_file: Path, limit: int = 50) -> list[dict]:
     conn = _conn(db_file)
     try:

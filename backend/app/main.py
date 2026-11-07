@@ -15,7 +15,10 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import Response
 
 from . import config
-from .db import get_scan, list_scans, save_scan
+from .db import get_scan, list_scans, save_scan, update_scan_result
+from .agents import run_crew_synthesis, crewai_available
+from .llm import synthesize_with_llm
+from .synthesis import synthesize_heuristic
 from .jwt_check import analyze_jwt
 from .models import JwtScanRequest, RlsScanRequest
 from .report import render_markdown
@@ -109,6 +112,32 @@ def scan_rls(req: RlsScanRequest) -> dict:
         "verdict": probe["verdict"],
         "findings": findings,
     }
+
+
+@app.post("/scans/{scan_id}/synthesize")
+def synthesize_scan(scan_id: int) -> dict:
+    """Synthétise un scan : crew CrewAI si dispo, sinon LLM direct, sinon heuristique.
+
+    La synthèse est attachée au scan (result.synthesis). Aucune clé ni donnée
+    brute de token n'est transmise au LLM au-delà des findings déjà persistés.
+    """
+    scan = get_scan(config.DB_FILE, scan_id)
+    if scan is None:
+        raise HTTPException(status_code=404, detail="Scan introuvable.")
+
+    findings = scan.get("findings", [])
+    target, kind = scan.get("target", "lab"), scan.get("kind", "jwt")
+
+    synthesis = run_crew_synthesis(findings, target=target, kind=kind) if crewai_available() else None
+    if synthesis is None:
+        synthesis = synthesize_with_llm(findings, target=target, kind=kind)
+    if synthesis is None:
+        synthesis = synthesize_heuristic(findings, target=target, kind=kind)
+
+    result = dict(scan.get("result") or {})
+    result["synthesis"] = synthesis
+    update_scan_result(config.DB_FILE, scan_id, result)
+    return {"id": scan_id, "target": target, "kind": kind, "synthesis": synthesis}
 
 
 @app.get("/scans")
