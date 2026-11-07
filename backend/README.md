@@ -15,6 +15,10 @@ uvicorn app.main:app --reload --port 8000
 # docs : http://localhost:8000/docs
 ```
 
+> **Note machine (2026-11)** : sur ce poste, `python` nu pointe vers le shim du
+> Microsoft Store — utiliser le venv explicitement : `.\.venv\Scripts\python.exe -m uvicorn app.main:app --reload --port 8000`
+> (ou un Python réel installé). Le venv a déjà été créé et les deps installées.
+
 Variables d'environnement : `SCOPE_FILE` (défaut : `../scope.txt`),
 `SUPARALPH_DB` (défaut : `./suparalph.db`, gitignorée).
 
