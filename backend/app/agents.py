@@ -51,7 +51,7 @@ def run_crew_synthesis(
 
     try:
         llm = LLM(
-            model="groq/llama-3.1-8b-instant" if provider == "groq" else "gemini/gemini-2.0-flash",
+            model="groq/openai/gpt-oss-20b" if provider == "groq" else "gemini/gemini-2.0-flash",
             api_key=key,
             temperature=0.2,
         )

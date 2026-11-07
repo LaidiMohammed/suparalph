@@ -73,7 +73,7 @@ def _extract_json(text: str) -> dict | None:
 
 def _chat_groq(prompt: str, key: str, transport: httpx.BaseTransport | None) -> str | None:
     body = {
-        "model": "llama-3.1-8b-instant",
+        "model": "openai/gpt-oss-20b",
         "temperature": 0.2,
         "response_format": {"type": "json_object"},
         "messages": [
