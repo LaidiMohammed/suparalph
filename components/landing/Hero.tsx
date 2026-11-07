@@ -3,11 +3,20 @@ import { ArrowRight, ArrowDown, FileSearch } from "lucide-react";
 import type { Dictionary, Locale } from "@/lib/i18n/dictionaries";
 import Stamp from "@/components/ui/Stamp";
 import SeverityBadge from "@/components/ui/SeverityBadge";
+import dossierBg from "@/assets/bg-dossier.svg";
 
 export default function Hero({ locale, dict }: { locale: Locale; dict: Dictionary }) {
   const base = `/${locale}`;
   return (
     <section className="relative overflow-hidden border-b hairline">
+      {/* Fond dossier (SVG importé) — quadrillage bleu-print, lignes de niveau, caviardages fantômes */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 bg-cover bg-center"
+        style={{ backgroundImage: `url(${dossierBg.src})` }}
+      />
+      {/* Voile papier pour le contraste texte ≥ 4.5:1 */}
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-paper/55" />
       {/* Colonne d'échelle — cassure verticale volontaire */}
       <div
         aria-hidden="true"
@@ -28,7 +37,7 @@ export default function Hero({ locale, dict }: { locale: Locale; dict: Dictionar
         </div>
       </div>
 
-      <div className="mx-auto grid max-w-content grid-cols-1 items-center gap-10 px-4 pb-16 pt-14 sm:px-6 sm:pt-20 lg:grid-cols-12 lg:gap-6 lg:pb-24 xl:pl-20">
+      <div className="relative mx-auto grid max-w-content grid-cols-1 items-center gap-10 px-4 pb-16 pt-14 sm:px-6 sm:pt-20 lg:grid-cols-12 lg:gap-6 lg:pb-24 xl:pl-20">
         {/* Colonne texte */}
         <div className="lg:col-span-7">
           <p className="mb-6 flex items-center gap-3 font-mono text-[10px] font-semibold uppercase tracking-signage text-ink/60">
