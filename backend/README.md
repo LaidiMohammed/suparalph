@@ -1,0 +1,65 @@
+# SupaRalph — Backend (Milestone 2)
+
+Backend FastAPI de l'audit SupaRalph : analyse JWT et sonde RLS/PostgREST,
+avec **scope.txt appliqué côté serveur avant toute requête réseau**.
+Milestone 3 (agents CrewAI + synthèse LLM) et Milestone 4 (bascule front,
+déploiement) viendront ensuite — voir `../README.md`.
+
+## Démarrage
+
+```bash
+python -m venv .venv
+.venv\Scripts\activate          # Windows
+pip install -r requirements.txt
+uvicorn app.main:app --reload --port 8000
+# docs : http://localhost:8000/docs
+```
+
+Variables d'environnement : `SCOPE_FILE` (défaut : `../scope.txt`),
+`SUPARALPH_DB` (défaut : `./suparalph.db`, gitignorée).
+
+## Tests
+
+```bash
+pytest -q     # 36 tests — aucun accès réseau (transport mocké)
+```
+
+## Endpoints
+
+| Méthode | Route | Rôle |
+|---|---|---|
+| GET | `/health` | état + lecture du scope |
+| POST | `/scan/jwt` | analyse d'un token (format, alg=none, kid, exp, weak secrets HS, vérification si `secret` fourni) |
+| POST | `/scan/rls` | sonde GET lecture seule sur `/rest/v1/{table}` avec la clé anon — **refus 403 si hors scope** |
+| GET | `/scans` | historique (50 derniers) |
+| GET | `/scans/{id}` | détail + findings |
+| GET | `/report/{id}` | rapport Markdown (téléchargeable) |
+
+## Règles non négociables
+
+- **Périmètre d'abord.** `validate_target()` lève une 403 avant d'envoyer le premier paquet.
+  Entrées `scope.txt` : hôte exact, `host:port`, wildcard `*.x`, CIDR (`192.168.0.0/24`),
+  URL complète (schéma/chemin ignorés). Commentaires `#` acceptés.
+- **Lecture seule.** La sonde RLS ne fait que des GET. Aucune écriture, aucun canari ici.
+- **Zéro secret persisté.** Tokens et clés anon en mémoire de requête uniquement.
+  La base ne stocke ni token, ni payload, ni clé : kind, cible (hôte), date, verdicts, flags.
+- **Honnêteté des verdicts.** `200` + lignes ⇒ clé anon lit des données (finding high).
+  `200` + `[]` ⇒ **inconclusif** (PostgREST renvoie 200 même filtré par RLS) — conclusion valable uniquement sur lab seedé.
+  `alg=none` déclaré ⇒ finding critique sur la **déclaration** ; la confirmation serveur relève du lab/pentest manuel.
+
+## Alignement front (M4)
+
+Le contrat réel est légèrement plus simple que le mock (`lib/mock/types.ts`, bilingue FR/EN) :
+alignement complet (bilingue, cvss, cwe, recommandation) + passage du front via
+`NEXT_PUBLIC_API_URL` attendus en Milestone 4, puis suppression des stubs `app/api/*`.
+
+## Lab de validation
+
+Le lab Supabase vulnérable est à reproduire via les migrations/seed décrits dans
+`../README.md` (Milestone 2 — à venir). Tant que le lab n'est pas seedé, interpréter
+les verdicts `inconclusive` sur cible vide comme non concluants — jamais comme un pass.
+
+## Déploiement
+
+HF Spaces (Docker, FastAPI seul) en cible principale, avec warm-up avant démo ;
+repli local + ngrok comme AEGIS. La clé anon n'est jamais embarquée dans l'image.
