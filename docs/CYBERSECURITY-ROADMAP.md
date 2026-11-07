@@ -3,7 +3,7 @@
 **Projet :** SupaRalph — audit de sécurité Supabase (JWT + RLS), preuves HTTP à l'appui.
 **Propriétaire :** Laidi Mohammed — Projet SI / PFE 2026.
 **Dernière mise à jour :** 7 novembre 2026.
-**Statut :** Milestone 1 livré, Milestone 2 livré, Milestone 3 implémenté (à valider en lab), Milestone 4 à faire.
+**Statut :** Milestone 1 livré, Milestone 2 livré, Milestone 3 exécuté en lab (heuristique), Milestone 4 partiel, lab RLS natif prouvé le 7 novembre 2026.
 
 > Ce document est le roadmap **du projet**. Il complète le plan d'étude personnel
 > de 12 mois conservé hors du repo (`../CYBERSECURITY-ROADMAP.md`) : le plan
@@ -37,15 +37,20 @@ Le catalogue complet est une trajectoire, pas un livrable de jury.
 |---|---|---|---|
 | **M1 — Frontend** | Next.js 14, landing FR/EN, console d'audit, 12 findings mock, export JSON/Markdown | ✅ Livré | `https://suparalph.vercel.app` · `/fr`, `/en`, `/fr/app` en 200 |
 | **M2 — Backend** | FastAPI, `scope.txt` appliqué, analyse JWT, sonde RLS/PostgREST, SQLite, rapport Markdown | ✅ Livré | commit `909add2` · 51 tests · endpoints `/scan/*`, `/scans`, `/report/{id}` |
-| **M3 — Synthèse** | CrewAI optionnel → Groq/Gemini → heuristique hors-ligne, endpoint `/scans/{id}/synthesize` | 🟡 pipeline livré, à valider en lab | commit `3b5aafd` · 51 tests, zéro réseau |
-| **Lab Supabase** | Schéma vulnérable, seed, protocole cloud/CLI | 🟡 livré, à exécuter et prouver (S2–S3) | `supabase/` · commit `1fe51a0` |
-| **M4 — Intégration** | Client `lib/api.ts` (`NEXT_PUBLIC_API_URL`), bascule mock/réel, Dockerfile, HF Spaces, démo | 🟡 client livré ; déploiement à faire (S5) | `lib/api.ts` · `.env.example` · commit `3ddfefd` |
-| **Rapport jury** | Template bilingue + rapport rempli avec preuves lab | 🟡 template livré, à remplir (S7) | `docs/RAPPORT-AUDIT-TEMPLATE.md` |
-| **Lab Juice Shop** | Docker Compose, scope local, script de démo | ✅ livré | `lab/juice-shop/` |
+| **M3 — Synthèse** | CrewAI optionnel → Groq/Gemini → heuristique hors-ligne, endpoint `/scans/{id}/synthesize` | ✅ pipeline livré et exécuté en lab (heuristique hors-ligne ; LLM non testé sans clé) | commit `3b5aafd` · 51 tests · 3 synthèses générées le 2026-11-07 |
+| **Lab RLS natif** | PostgreSQL 16.4 + PostgREST 16.5, proxy `/rest/v1`, rôles `anon`/`authenticated`, policies, seed, capture HTTP | ✅ exécuté et prouvé le 2026-11-07 | `lab/postgrest-native/` · preuves `docs/evidence/native-lab-2026-11-07/` |
+| **Lab Supabase cloud** | Schéma vulnérable, seed, protocole cloud/CLI | ⬜ schéma livré, non exécuté (identifiants/projet cloud requis) | `supabase/` · commit `1fe51a0` |
+| **M4 — Intégration** | Client `lib/api.ts` (`NEXT_PUBLIC_API_URL`), bascule mock/réel, Dockerfile, HF Spaces, démo | 🟡 client + image Docker prête ; déploiement HF à faire (compte/token requis) | `lib/api.ts` · `backend/Dockerfile` · `.env.example` |
+| **Rapport jury** | Template bilingue + rapport rempli avec preuves lab | 🟡 rapport rempli pour le lab natif ; relecture et signatures à faire | `docs/RAPPORT-AUDIT-NATIVE-LAB.md` |
+| **Lab Juice Shop** | Docker Compose, scope local, script de démo | ✅ livré (non exécuté ici, Docker absent) | `lab/juice-shop/` |
 
 **Faits vérifiables :** 51 tests backend passent (`pytest -q`, ~3 s, zéro réseau) ;
-le front est déployé sur Vercel ; le client front est branchable sur le backend
-via `NEXT_PUBLIC_API_URL` ; le backend n'est **pas encore déployé** (HF Spaces, S5).
+le lab RLS natif a produit des preuves HTTP réelles le 2026-11-07
+(`secrets` 200 + 3 lignes, `internal_notes` 200 + 4 lignes, `admin_vault` 401,
+canari borné 201) ; le front est déployé sur Vercel ; le client front est
+branchable sur le backend via `NEXT_PUBLIC_API_URL` ; le backend n'est **pas
+encore déployé** (HF Spaces, S5) ; le cloud Supabase et GoTrue **n'ont pas été
+testés** faute d'identifiants dans la session.
 
 ---
 
@@ -65,6 +70,12 @@ via `NEXT_PUBLIC_API_URL` ; le backend n'est **pas encore déployé** (HF Spaces
 | Commit + push | branche `main` | Vercel redéploie sans erreur |
 
 ### S2 — 16–22 novembre 2026 : lab Supabase et preuves RLS
+
+> **Exécuté le 7 novembre 2026 en variante native** PostgreSQL 16.4 + PostgREST
+> 16.5, sans Docker ni GoTrue : `lab/postgrest-native/`. Les critères RLS
+> ci-dessous sont satisfaits et les preuves sont archivées dans
+> `docs/evidence/native-lab-2026-11-07/`. La version cloud Supabase reste
+> optionnelle et n'a pas été exécutée (identifiants requis).
 
 | Tâche | Détail | Critère d'acceptation |
 |---|---|---|

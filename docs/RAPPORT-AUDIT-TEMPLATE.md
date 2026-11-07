@@ -9,7 +9,9 @@
 > applicables. Ne jamais inventer une preuve : un finding sans réponse HTTP
 > capturée est une **observation**, pas une vulnérabilité confirmée. Les deux
 > exemples de la §5 sont issus du catalogue de démonstration et doivent être
-> remplacés par vos preuves de lab.
+> remplacés par vos preuves de lab. Un exemple **rempli** avec de vraies preuves
+> du lab natif est disponible dans
+> [`RAPPORT-AUDIT-NATIVE-LAB.md`](RAPPORT-AUDIT-NATIVE-LAB.md).
 >
 > **How to use.** Replace every `{{...}}`. Delete non-applicable sections.
 > Never invent evidence: a finding without a captured HTTP response is an

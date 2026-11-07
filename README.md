@@ -48,15 +48,16 @@ npm run dev
 
 Sémantique : `credType=jwt` ⇒ audit JWT via `POST /scan/jwt` ; `credType=anon` ⇒ sonde RLS/PostgREST sur `NEXT_PUBLIC_RLS_TABLE` (défaut `secrets`, la table critique du lab) via `POST /scan/rls` — **refus 403 si hors `scope.txt`**. Sans `NEXT_PUBLIC_API_URL`, tout redevient la démo embarquée (comportement Vercel inchangé). Tokens/clés : mémoire de session uniquement, jamais persistés localement. Petite limite M4 doc-backend : la synthèse des findings en vue rapport bilingue reste à aligner (le contrat réel est plus simple que le mock).
 
-## État actuel — M1 livré, M2 livré, M3 implémenté, M4 partiel
+## État actuel — M1 livré, M2 livré, M3 validé en lab, M4 partiel
 
 | Milestone | Contenu | État |
 |---|---|---|
 | **M1 — Frontend** | Next.js 14, landing bilingue, console d'audit, 12 findings de démonstration, export JSON/Markdown | ✅ livré, déployé |
 | **M2 — Backend** | FastAPI, `scope.txt` appliqué avant tout réseau, analyse JWT, sonde RLS/PostgREST, SQLite, rapport Markdown | ✅ livré — 51 tests |
-| **M3 — Synthèse** | CrewAI optionnel → Groq/Gemini → heuristique hors-ligne, endpoint `/scans/{id}/synthesize` | 🟡 implémenté, à valider en lab |
-| **M4 — Intégration** | Client front `lib/api.ts` (`NEXT_PUBLIC_API_URL`), bascule mock/réel, Dockerfile + HF Spaces, démo | 🟡 client + lab livrés ; déploiement backend à faire |
-| **Lab Supabase** | Schéma vulnérable, seed, protocole cloud ou CLI locale (`supabase/`) | 🟡 livré, à exécuter et prouver |
+| **M3 — Synthèse** | CrewAI optionnel → Groq/Gemini → heuristique hors-ligne, endpoint `/scans/{id}/synthesize` | ✅ pipeline livré et exécuté en lab (heuristique hors-ligne ; LLM non testé sans clé) |
+| **Lab RLS natif** | PostgreSQL 16.4 + PostgREST 16.5, proxy `/rest/v1`, rôles `anon`/`authenticated`, policies, seed, capture HTTP | ✅ exécuté le 2026-11-07 — 2 findings confirmés + 2 contrôles |
+| **M4 — Intégration** | Client front `lib/api.ts` (`NEXT_PUBLIC_API_URL`), bascule mock/réel, Dockerfile + HF Spaces, démo | 🟡 client + image Docker prêts ; déploiement HF à faire (compte requis) |
+| **Lab Supabase cloud** | Schéma vulnérable, seed, protocole cloud ou CLI locale (`supabase/`) | ⬜ schéma livré, non exécuté (identifiants/projet cloud requis) |
 
 Le front reste utilisable **sans backend** : le moteur `lib/mock/engine.ts`
 rejoue 12 findings réalistes (5 JWT + 7 RLS), avec preuves HTTP, latence et
@@ -67,9 +68,17 @@ Le backend réel expose `/scan/jwt`, `/scan/rls`, `/scans`, `/report/{id}` et
 `/scans/{id}/synthesize`. Il fonctionne hors-ligne (synthèse heuristique) et ne
 persiste **aucun** token, payload ou clé anon.
 
-**Reste à faire :** exécuter le lab Supabase et capturer les preuves JWT/RLS
-de bout en bout, déployer le backend (Dockerfile + HF Spaces), remplir le
-rapport jury. Le client front est déjà branchable via `.env.local`. Voir
+**Preuves du lab natif (2026-11-07) :** le lab PostgreSQL + PostgREST a prouvé
+`secrets` lisible par la clé anon (200 + 3 lignes), `internal_notes` lisible via
+policy `using (true)` (200 + 4 lignes), le refus `admin_vault` (401) et une
+écriture canari bornée (201). Le rapport rempli est dans
+`docs/RAPPORT-AUDIT-NATIVE-LAB.md` ; les preuves caviardées dans
+`docs/evidence/native-lab-2026-11-07/`.
+
+**Reste à faire :** rejouer sur un projet Supabase cloud avec GoTrue
+(identifiants requis) pour tester l'acceptation serveur des JWT, déployer le
+backend (image Docker prête, compte HF requis), faire relire et signer le
+rapport. Le client front est déjà branchable via `.env.local`. Voir
 `docs/CYBERSECURITY-ROADMAP.md`.
 
 ### Honnêteté du catalogue
@@ -86,7 +95,10 @@ encore reproductibles par le backend sont listés sans détour dans
 |---|---|
 | `docs/CYBERSECURITY-ROADMAP.md` | roadmap projet, sprint PFE 8 semaines, plan d'étude 12 mois |
 | `docs/M2-BACKEND-SPEC.md` | spec FastAPI : routes, scope, JWT, RLS, synthèse, écarts connus |
-| `docs/RAPPORT-AUDIT-TEMPLATE.md` | rapport d'audit bilingue FR/EN pour le jury |
+| `docs/RAPPORT-AUDIT-TEMPLATE.md` | template de rapport d'audit bilingue FR/EN |
+| `docs/RAPPORT-AUDIT-NATIVE-LAB.md` | rapport rempli avec les preuves du lab natif (2026-11-07) |
+| `docs/evidence/native-lab-2026-11-07/` | preuves HTTP caviardées, rapports backend, empreintes SHA-256 |
+| `lab/postgrest-native/README.md` | lab PostgreSQL + PostgREST sans Docker, proxy `/rest/v1` |
 | `lab/juice-shop/README.md` | lab Docker local + preuves HTTP reproductibles |
 | `supabase/README-lab.md` | lab Supabase volontairement vulnérable : schéma, seed, protocole cloud/CLI |
 
@@ -115,8 +127,9 @@ lib/api.ts               client backend réel (M4) — bascule via NEXT_PUBLIC_A
 lib/report.ts            export JSON / Markdown du rapport
 backend/app/             FastAPI M2/M3 : scope, JWT, RLS, synthèse, rapport
 backend/tests/           51 tests, zéro réseau (httpx mocké)
-docs/                    roadmap, spec backend, template de rapport jury
+docs/                    roadmap, spec backend, template + rapport jury, preuves
 lab/juice-shop/          Docker Compose local + demo.ps1 (preuves HTTP)
+lab/postgrest-native/    lab PostgreSQL + PostgREST sans Docker + capture HTTP
 supabase/                lab vulnérable : migrations, seed, protocole
 scope.txt                périmètre des cibles — lu par le backend
 ```
