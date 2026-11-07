@@ -23,6 +23,11 @@ Pages :
 - `/fr` et `/en` — landing bilingue (FR par défaut)
 - `/fr/app` et `/en/app` — console d'audit (formulaire, scan temps réel, findings, export)
 
+## En ligne
+
+**Production :** https://suparalph.vercel.app — déploiement automatique à chaque
+push sur `main` (repo GitHub connecté au projet Vercel `hamadalaidi14-gmailcoms-projects/suparalph`).
+
 ## État actuel — Milestone 1 : frontend complet, backend simulé
 
 Le frontend est **entièrement fonctionnel** ; le scan est **simulé** par un
