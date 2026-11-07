@@ -1,0 +1,13 @@
+# ==========================================================================
+# scope.prod.txt — périmètre de l'image backend déployée
+# ==========================================================================
+# VOLONTAIREMENT VIDE : aucune cible n'est autorisée par défaut.
+# Le backend répondra 503 (scope vide) à tout scan tant que ce fichier
+# n'est pas remplacé par le scope réel du lab.
+#
+# Avant le déploiement, ajoutez UNIQUEMENT la cible du lab Supabase dédié :
+#   https://<votre-ref>.supabase.co
+#
+# Ne jamais ajouter un domaine tiers, un wildcard large ou un site public
+# sans autorisation écrite. Le scope est la source de vérité légale.
+# ==========================================================================

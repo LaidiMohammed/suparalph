@@ -1,0 +1,3 @@
+GET http://127.0.0.1:54321/rest/v1/scan_canaries?select=marker,note&limit=5
+Authorization: Bearer <anon JWT>
+Accept: application/json

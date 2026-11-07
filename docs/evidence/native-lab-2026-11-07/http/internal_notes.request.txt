@@ -1,0 +1,3 @@
+GET http://127.0.0.1:54321/rest/v1/internal_notes?select=*&limit=10
+Authorization: Bearer <anon JWT>
+Accept: application/json

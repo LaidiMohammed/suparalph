@@ -1,0 +1,4 @@
+[{"id":1,"author":"system","content":"CANARY-RLS-SEED-001 — note interne de calibrage lab","created_at":"2026-11-07T17:36:07.141045+01:00"}, 
+ {"id":2,"author":"alice","content":"Rotation des clés de seed prévue le 2026-11-15.","created_at":"2026-11-07T17:36:07.141045+01:00"}, 
+ {"id":3,"author":"bob","content":"Le endpoint /rest/v1/internal_notes ne doit jamais être public.","created_at":"2026-11-07T17:36:07.141045+01:00"}, 
+ {"id":4,"author":"system","content":"Le compte admin par défaut a été désactivé le 2026-10-01 — ne pas réactiver sans ticket ops-114.","created_at":"2026-11-07T17:36:07.141045+01:00"}]

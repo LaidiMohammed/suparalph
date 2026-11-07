@@ -1,0 +1,9 @@
+HTTP/1.1 401 Unauthorized
+Date: Sat, 07 Nov 2026 16:46:53 GMT
+Server: postgrest/16.5
+Content-Type: application/json; charset=utf-8
+Proxy-Status: PostgREST; error=42501
+WWW-Authenticate: Bearer
+Content-Length: 95
+
+{"code":"42501","details":null,"hint":null,"message":"permission denied for table admin_vault"}

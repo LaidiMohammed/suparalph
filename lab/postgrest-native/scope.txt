@@ -1,0 +1,11 @@
+# ==========================================================================
+# scope.txt — Lab PostgreSQL + PostgREST natif (local uniquement)
+# ==========================================================================
+# Cible d'entraînement : PostgREST sur la boucle locale.
+# Aucune cible publique, aucun domaine tiers.
+# ==========================================================================
+
+http://127.0.0.1:54321
+http://localhost:54321
+127.0.0.1:54321
+localhost:54321

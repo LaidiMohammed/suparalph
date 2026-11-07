@@ -1,0 +1,12 @@
+HTTP/1.1 200 OK
+Date: Sat, 07 Nov 2026 16:46:53 GMT
+Server: postgrest/16.5
+Content-Range: 0-2/*
+Content-Location: /rest/v1/profiles?limit=3&select=%2A
+Content-Type: application/json; charset=utf-8
+Vary: Accept, Prefer, Range
+Content-Length: 454
+
+[{"id":"d2fa6e65-8926-440c-aa44-f226c296ed25","email":"alice@lab.example","full_name":"Alice Fontaine","created_at":"2026-11-07T17:36:07.136698+01:00"}, 
+ {"id":"55b2a4c7-aaa5-4328-912b-bf4aad3b147e","email":"bob@lab.example","full_name":"Bob Marchand","created_at":"2026-11-07T17:36:07.136698+01:00"}, 
+ {"id":"16775f18-c3bc-4c0f-9791-704406307969","email":"carol@lab.example","full_name":"Carol Perrot","created_at":"2026-11-07T17:36:07.136698+01:00"}]

@@ -1,0 +1,11 @@
+HTTP/1.1 200 OK
+Date: Sat, 07 Nov 2026 16:46:53 GMT
+Server: postgrest/16.5
+Content-Range: 0-1/*
+Content-Location: /rest/v1/scan_canaries?limit=5&select=marker%2Cnote
+Content-Type: application/json; charset=utf-8
+Vary: Accept, Prefer, Range
+Content-Length: 168
+
+[{"marker":"CANARY-RLS-MANUAL-20261107-174539","note":"manual bounded lab canary"}, 
+ {"marker":"CANARY-RLS-MANUAL-20261107-174653","note":"manual bounded lab canary"}]

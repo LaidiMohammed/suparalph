@@ -1,0 +1,6 @@
+POST http://127.0.0.1:54321/rest/v1/scan_canaries
+Authorization: Bearer <anon JWT>
+Accept: application/json
+Content-Type: application/json
+
+{"marker":"CANARY-RLS-MANUAL-20261107-174653","note":"manual bounded lab canary"}
