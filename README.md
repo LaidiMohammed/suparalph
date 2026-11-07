@@ -28,6 +28,18 @@ Pages :
 **Production :** https://suparalph.vercel.app — déploiement automatique à chaque
 push sur `main` (repo GitHub connecté au projet Vercel `hamadalaidi14-gmailcoms-projects/suparalph`).
 
+## Milestone 4 — bascule backend réel (2026-11-07)
+
+Le frontend peut désormais appeler le **vrai backend** (`backend/`, Milestone 2) :
+
+```bash
+cd backend && .\.venv\Scripts\python.exe -m uvicorn app.main:app --port 8000   # backend
+cp .env.example .env.local   # NEXT_PUBLIC_API_URL + NEXT_PUBLIC_RLS_TABLE + NEXT_PUBLIC_AUTHORIZATION_REF
+npm run dev
+```
+
+Sémantique : `credType=jwt` ⇒ audit JWT via `POST /scan/jwt` ; `credType=anon` ⇒ sonde RLS/PostgREST sur `NEXT_PUBLIC_RLS_TABLE` (défaut `users`) via `POST /scan/rls` — **refus 403 si hors `scope.txt`**. Sans `NEXT_PUBLIC_API_URL`, tout redevient la démo embarquée (comportement Vercel inchangé). Tokens/clés : mémoire de session uniquement, jamais persistés localement. Petite limite M4 doc-backend : la synthèse des findings en vue rapport bilingue reste à aligner (le contrat réel est plus simple que le mock).
+
 ## État actuel — Milestone 1 : frontend complet, backend simulé
 
 Le frontend est **entièrement fonctionnel** ; le scan est **simulé** par un

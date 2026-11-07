@@ -28,6 +28,7 @@ import type {
 } from "@/lib/mock/types";
 import { SEVERITY_ORDER } from "@/lib/mock/types";
 import { startMockScan, type ScanHandle } from "@/lib/mock/engine";
+import { MOCK_MODE, startApiScan } from "@/lib/api";
 import { buildJson, buildMarkdown, downloadFile, sevLabel } from "@/lib/report";
 import Logo from "@/components/ui/Logo";
 import LangToggle from "@/components/ui/LangToggle";
@@ -174,17 +175,20 @@ export default function Console({ locale, dict }: { locale: Locale; dict: Dictio
     setFilter("all");
     setElapsed(0);
     setPhases({ jwt: "pending", rls: "pending", report: "pending" });
-    handleRef.current = startMockScan(cfg, locale, {
-      onPhase: (phase, state) => setPhases((prev) => ({ ...prev, [phase]: state })),
-      onFinding: (finding) => setFindings((prev) => [...prev, finding]),
-      onDone: (scan) => {
+    const callbacks = {
+      onPhase: (phase: ScanPhase, state: PhaseState) => setPhases((prev) => ({ ...prev, [phase]: state })),
+      onFinding: (finding: Finding) => setFindings((prev) => [...prev, finding]),
+      onDone: (scan: ScanResult) => {
         setResult(scan);
         setStatus("done");
         setElapsed(Math.floor((scan.finishedAt - scan.startedAt) / 1000));
         persist(scan);
       },
       onCancel: () => setStatus("cancelled"),
-    });
+    };
+    handleRef.current = MOCK_MODE
+      ? startMockScan(cfg, locale, callbacks)
+      : startApiScan(cfg, locale, callbacks);
   };
 
   const cancel = () => handleRef.current?.cancel();

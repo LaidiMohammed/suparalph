@@ -27,6 +27,8 @@ export interface ScanConfig {
   target: string;
   type: ScanType;
   credType: CredType;
+  /** JWT ou clé anon — JAMAIS persisté localement ; transmis uniquement en session au backend (Milestone 4). */
+  credential?: string;
 }
 
 export interface ScanResult {

@@ -30,7 +30,7 @@ export default function ScanForm({ dict, running, onStart, onCancel }: ScanFormP
   const submit = () => {
     setAttempted(true);
     if (!formOk || running) return;
-    onStart({ target: trimmedTarget, type: scanType, credType });
+    onStart({ target: trimmedTarget, type: scanType, credType, credential: trimmedCred });
   };
 
   const types: { value: ScanType; label: string }[] = [

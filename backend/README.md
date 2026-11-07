@@ -38,6 +38,17 @@ pytest -q     # 36 tests — aucun accès réseau (transport mocké)
 | GET | `/scans` | historique (50 derniers) |
 | GET | `/scans/{id}` | détail + findings |
 | GET | `/report/{id}` | rapport Markdown (téléchargeable) |
+| POST | `/scans/{id}/synthesize` | synthèse du scan (cascade crew CrewAI → LLM → heuristique), attachée à `result.synthesis` |
+
+## Synthèse IA (Milestone 3 — 2026-11-07)
+
+`POST /scans/{id}/synthesize` construit la synthèse exécutive (verdict + 3–5 phrases) par cascade :
+
+1. **CrewAI** (`app/agents.py`) — si `pip install crewai` a été fait ET une clé LLM présente (`GROQ_API_KEY`, sinon `GEMINI_API_KEY`/`GOOGLE_API_KEY`), jamais requis ;
+2. **LLM direct** (`app/llm.py`) — Groq (`llama-3.1-8b-instant`) puis Gemini (`gemini-2.0-flash`), timeout 15 s, 1 retry, parsing JSON défensif ;
+3. **Heuristique hors-ligne** (`app/synthesis.py`) — toujours disponible, déterministe, utilisée quand aucun LLM ne répond.
+
+Aucune clé n'est persistée ni loggée. Le résultat porte `mode: heuristic | llm-groq | llm-gemini | crew-groq | crew-gemini` — jamais un verdict inventé. 51 tests pytest (dont la cascade mockée, zéro réseau).
 
 ## Règles non négociables
 
